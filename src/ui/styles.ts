@@ -198,8 +198,8 @@ textarea.kb-input{height:auto;min-height:96px;padding:8px 9px;resize:vertical;li
   .kb-steps>button>span{display:none}
   .kb-props>div{grid-template-columns:minmax(52px,38%) minmax(0,1fr)}
 }
-/* 좌·우 사이드바처럼 세로로 좁으면: 컬럼을 위에서 아래로 쌓는다 */
-@media (orientation:portrait),(max-width:420px){
+/* 좌·우 사이드바처럼 폭이 좁으면: 컬럼을 위에서 아래로 쌓는다(높이로 판정하지 않는다: 넓고 긴 탭도 세로로 길다) */
+@media (max-width:420px){
   .kb-board{grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:max-content;gap:8px;padding:8px}
   .kb-col-body{overflow:visible}
   .kb-form{grid-template-columns:minmax(0,1fr)}
@@ -214,6 +214,12 @@ textarea.kb-input{height:auto;min-height:96px;padding:8px 9px;resize:vertical;li
   .kb-card-meta>.kb-key,.kb-card-meta>.kb-pri,.kb-card-meta>.kb-stale{display:none}
   .kb-col-add{display:none}
   .kb-bar-top[data-auto-hide]{display:none}
+}
+/* 아주 낮은 위·아래 사이드바: 카드를 빼고 상태별 개수만 한 줄로(잘린 카드 줄을 보이지 않는다) */
+@media (orientation:landscape) and (max-height:100px){
+  .kb-board{grid-auto-rows:100%;padding:0;overflow:hidden}
+  .kb-col-body{display:none}
+  .kb .kb-col-head{height:100%;border-bottom:0;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.kb *{transition:none!important}}
 `;
