@@ -82,8 +82,21 @@ function disposeOf(d: Disposable | (() => void)): void {
   else if (d && typeof d.dispose === "function") d.dispose();
 }
 
+/** What a board store holds: its cards and the UTF-8 bytes of the JSON of each copy of them (nodes: the cards that the views read,
+ * known: the written fields of each card that a write compares). */
+export interface Held {
+  cards: number;
+  bytes: { nodes: number; known: number };
+}
+
+const encoder = new TextEncoder();
+/** The UTF-8 bytes of the JSON of a value. */
+export const jsonBytes = (value: unknown): number => encoder.encode(JSON.stringify(value)).length;
+
 export interface KanbanStore {
   get(): Node[];
+  /** What the store holds now. */
+  held(): Held;
   apply(fn: (nodes: Node[]) => Node[]): Promise<void>;
   subscribe(cb: () => void): () => void;
   nextKey(): string;
@@ -135,6 +148,8 @@ export function createStore(app: AppLike): KanbanStore {
 
   return {
     get: () => nodes,
+    // This store holds one copy: the mirror of app.data.
+    held: () => ({ cards: nodes.length, bytes: { nodes: jsonBytes(nodes), known: 0 } }),
     async apply(fn) {
       const prev = nodes;
       const next = fn(prev);

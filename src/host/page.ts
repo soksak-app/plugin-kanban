@@ -48,6 +48,9 @@ export function startPage(where: string, { ui = false }: { ui?: boolean } = {}):
   const port = sidecarPort(bridge.runtime.sidecar(SIDECAR) as SidecarHandle, start.surface);
   const store = createMarkdownStore(port, {
     onError: (e) => report?.(`${where}: board write refused, the files were read again: ${e instanceof Error ? e.message : String(e)}`),
+    // The board that this page holds, after each read of the files: each page opens its own store, so the record names the memory of
+    // the board per page.
+    onHeld: (held) => void bridge.runtime.log.info("board.held", { page: where, ...held }),
   });
 
   return {

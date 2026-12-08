@@ -9,7 +9,7 @@ declare module "@soksak/plugin-api/view" {
         set(key: string, value: unknown): Promise<unknown>;
         on(listener: (e: { key: string }) => void): unknown;
       };
-      log: { error(name: string, data: unknown): unknown };
+      log: { error(name: string, data: unknown): unknown; info(name: string, data: unknown): unknown };
     };
     commands: { register(name: string, run: (params: unknown, context: unknown) => unknown): Promise<void> };
   };

@@ -3,7 +3,7 @@
 // 수정은 바꾸기 전 값을 expected로 걸어서, 그 사이 다른 쪽(사람·에이전트·다른 창)이 같은 카드를 고쳤으면 거부되고
 // 보드는 파일을 다시 읽는다. 다른 카드끼리는 충돌하지 않는다. 파일이 바뀌었다는 알림이 오면 다시 읽는다.
 import type { Node } from "@/types";
-import type { KanbanStore } from "@/store";
+import { jsonBytes, type Held, type KanbanStore } from "@/store";
 import { assignRanks } from "./rank";
 import { diffFields, fromRecord, toFields, type Fields } from "./codec";
 import { BOARD_DIR, BOARD_SCHEMA } from "./schema";
@@ -39,6 +39,8 @@ export interface MarkdownStoreOptions {
   onPersisted?: () => void;
   /** 쓰기가 거부되어 파일을 다시 읽었을 때. */
   onError?: (error: unknown) => void;
+  /** 파일을 다 읽을 때마다, 스토어가 가진 것(held). */
+  onHeld?: (held: Held) => void;
 }
 
 const PAGE = 100;
@@ -93,6 +95,11 @@ export function createMarkdownStore(port: BoardPort, opts: MarkdownStoreOptions 
     nodes = next;
     known = nextKnown;
     notify();
+    opts.onHeld?.(held());
+  }
+
+  function held(): Held {
+    return { cards: nodes.length, bytes: { nodes: jsonBytes(nodes), known: jsonBytes([...known]) } };
   }
 
   /** 엔진이 돌려준 필드를 toFields와 같은 모양으로(없는 값 null, 목록 기본 []). */
@@ -198,6 +205,7 @@ export function createMarkdownStore(port: BoardPort, opts: MarkdownStoreOptions 
 
   return {
     get: () => nodes,
+    held,
     apply(fn) {
       const prev = nodes;
       const next = fn(prev);

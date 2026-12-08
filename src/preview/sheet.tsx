@@ -4,7 +4,7 @@
 import type { ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import type { Node, StatusId } from "@/types";
-import type { KanbanStore } from "@/store";
+import { jsonBytes, type KanbanStore } from "@/store";
 import type { Selected, SharedUi } from "@/host/shared";
 import App from "@/view/App";
 import { BoardSection, DetailSection, TreeSection } from "@/view/Sections";
@@ -41,6 +41,7 @@ function memoryStore(): KanbanStore {
   let next = SAMPLE.length + 1;
   return {
     get: () => nodes,
+    held: () => ({ cards: nodes.length, bytes: { nodes: jsonBytes(nodes), known: 0 } }),
     async apply(fn) { nodes = fn(nodes); subs.forEach((f) => f()); },
     subscribe(cb) { subs.add(cb); return () => subs.delete(cb); },
     nextKey: () => `WEB-${next}`,
