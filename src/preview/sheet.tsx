@@ -23,16 +23,16 @@ const node = (key: string, title: string, status: StatusId, parentId: string | n
   id: key, key, parentId, order: n++, title, body: "", type: "task", status, assignee: "me", priority: "medium", points: 3, start: "2026-12-01", due: "2026-12-19", collapsed: false, history: [], created: 0, updated: 0, ...extra,
 });
 const SAMPLE: Node[] = [
-  node("WMP-1", "마크다운 칸반으로 옮기기", "inprogress", null, { type: "epic", points: 0, description: ".kanban/에 카드 파일 하나씩" }),
-  node("WMP-2", "엔진 sidecar", "done", "WMP-1", { assignee: "JH", priority: "high", history: [{ from: "inprogress", to: "done", by: "JH", at: "2026-12-04" }] }),
-  node("WMP-3", "마크다운 스토어", "done", "WMP-1", { assignee: "SP" }),
-  node("WMP-4", "현재 플러그인 형식으로 이식", "inprogress", "WMP-1", { assignee: "me", priority: "highest", description: "view page, service, sections", history: [{ from: "todo", to: "inprogress", by: "me", at: "2026-12-06" }] }),
-  node("WMP-5", "사이드바 섹션", "review", "WMP-1", { assignee: "DY", type: "story" }),
-  node("WMP-6", "디자인 시스템 컴포넌트", "inprogress", "WMP-1", { assignee: "AK", type: "story", priority: "high" }),
-  node("WMP-7", "sidecar registry 배포", "todo", "WMP-1", { assignee: "SY" }),
-  node("WMP-8", "날짜가 고정값으로 찍힘", "todo", "WMP-1", { type: "bug", priority: "high", assignee: "TL" }),
-  node("WMP-9", "옛 app.data 내보내기", "backlog", "WMP-1", { priority: "low" }),
-  node("WMP-10", "UI 상태를 runtime.data로", "backlog", "WMP-1"),
+  node("WEB-1", "웹사이트 개편", "inprogress", null, { type: "epic", points: 0, description: "12월 출시 목표" }),
+  node("WEB-2", "디자인 시안 확정", "done", "WEB-1", { assignee: "JH", priority: "high", history: [{ from: "inprogress", to: "done", by: "JH", at: "2026-12-04" }] }),
+  node("WEB-3", "도메인 이전", "done", "WEB-1", { assignee: "SP" }),
+  node("WEB-4", "로그인 화면", "inprogress", "WEB-1", { assignee: "me", priority: "highest", description: "이메일, 소셜 로그인, 비밀번호 재설정", history: [{ from: "todo", to: "inprogress", by: "me", at: "2026-12-06" }] }),
+  node("WEB-5", "상품 목록 페이지", "review", "WEB-1", { assignee: "DY", type: "story" }),
+  node("WEB-6", "결제 연동", "inprogress", "WEB-1", { assignee: "AK", type: "story", priority: "high" }),
+  node("WEB-7", "검색 기능", "todo", "WEB-1", { assignee: "SY" }),
+  node("WEB-8", "모바일에서 메뉴가 안 열림", "todo", "WEB-1", { type: "bug", priority: "high", assignee: "TL" }),
+  node("WEB-9", "이용약관 페이지", "backlog", "WEB-1", { priority: "low" }),
+  node("WEB-10", "뉴스레터 구독", "backlog", "WEB-1"),
 ];
 
 function memoryStore(): KanbanStore {
@@ -43,15 +43,15 @@ function memoryStore(): KanbanStore {
     get: () => nodes,
     async apply(fn) { nodes = fn(nodes); subs.forEach((f) => f()); },
     subscribe(cb) { subs.add(cb); return () => subs.delete(cb); },
-    nextKey: () => `WMP-${next}`,
-    genId: () => `WMP-${next++}`,
+    nextKey: () => `WEB-${next}`,
+    genId: () => `WEB-${next++}`,
     init: async () => {},
     dispose() {},
     putPrompt: async () => {},
     getPrompt: async () => null,
   };
 }
-function memoryUi(selected: Selected = {}, focus: string | null = "WMP-1"): SharedUi {
+function memoryUi(selected: Selected = {}, focus: string | null = "WEB-1"): SharedUi {
   const subs = new Set<() => void>();
   const ping = () => subs.forEach((f) => f());
   return {
@@ -78,11 +78,11 @@ host.style.cssText = "position:fixed;inset:0";
 const store = memoryStore();
 const FRAMES: Record<string, () => ReactElement> = {
   tab: () => <App store={store} ui={memoryUi({}, null)} />,
-  "tab-board": () => <App store={store} ui={memoryUi({ id: "WMP-4" })} initialView="board" />,
-  top: () => <BoardSection store={store} ui={memoryUi({ id: "WMP-4" })} />,
-  tree: () => <TreeSection store={store} ui={memoryUi({ id: "WMP-4" }, null)} />,
-  detail: () => <DetailSection store={store} ui={memoryUi({ id: "WMP-4" })} />,
-  side: () => <BoardSection store={store} ui={memoryUi({ id: "WMP-4" })} />,
+  "tab-board": () => <App store={store} ui={memoryUi({ id: "WEB-4" })} initialView="board" />,
+  top: () => <BoardSection store={store} ui={memoryUi({ id: "WEB-4" })} />,
+  tree: () => <TreeSection store={store} ui={memoryUi({ id: "WEB-4" }, null)} />,
+  detail: () => <DetailSection store={store} ui={memoryUi({ id: "WEB-4" })} />,
+  side: () => <BoardSection store={store} ui={memoryUi({ id: "WEB-4" })} />,
 };
 if (f && FRAMES[f]) createRoot(host).render(FRAMES[f]());
 else {
@@ -90,7 +90,7 @@ else {
   document.body.style.cssText = `margin:0;background:${theme === "dark" ? "#0b0b0f" : "#dddee4"};color:var(--fg);font:13px/1.5 ${FONT};overflow:auto`;
   const frame = (id: string, w: number, h: number, label: string) => `<figure style="margin:0;display:grid;gap:6px;align-content:start"><figcaption style="color:var(--fg3);font-size:11px">${label} · ${w}×${h}</figcaption><iframe src="?f=${id}&t=${theme}" width="${w}" height="${h}" style="border:1px solid var(--line2);border-radius:8px;background:var(--bg)"></iframe></figure>`;
   host.innerHTML = `<main style="padding:20px;display:grid;gap:18px;max-width:1300px">
-    <header><h1 style="margin:0;font-size:24px">칸반 화면 · 원장</h1><p style="margin:4px 0 0;color:var(--fg2)">앱과 같은 컴포넌트와 스타일시트. 표본 카드 10장, 앱 테마 midnight. <a style="color:var(--rail)" href="?t=${theme === "dark" ? "light" : "dark"}">${theme === "dark" ? "밝은" : "어두운"} 테마로 보기</a></p></header>
+    <header><h1 style="margin:0;font-size:24px">칸반 화면 · 원장</h1><p style="margin:4px 0 0;color:var(--fg2)">앱과 같은 컴포넌트와 스타일시트. 카드는 예시 프로젝트(웹사이트 개편)이고, 앱 테마는 midnight. <a style="color:var(--rail)" href="?t=${theme === "dark" ? "light" : "dark"}">${theme === "dark" ? "밝은" : "어두운"} 테마로 보기</a></p></header>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:start">${frame("top", 750, 160, "위쪽 사이드바: 보드")}</div>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:start">${frame("tree", 200, 440, "왼쪽: 이슈 트리")}${frame("tab-board", 760, 440, "탭: 보드")}${frame("detail", 240, 440, "오른쪽: 이슈 상세")}</div>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:start">${frame("tab", 760, 440, "탭: 아웃라이너")}${frame("side", 220, 440, "좌·우 사이드바의 보드")}</div>
