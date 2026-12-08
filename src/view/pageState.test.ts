@@ -1,40 +1,45 @@
-// The state that each page writes for the memory saver, which a restored page reads (docs/spec/pages.md#unload). The board itself is
-// in the files and the service, and the focus and the selection are project data, so a page writes only what lives in it alone.
+// The tab state of the tab for the memory saver, which a restored tab reads (docs/spec/pages.md#unload). The board is in the files and
+// the service, and the focus and the selection are project data, so the tab writes only its view and its scope.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { readBoardSectionState, readDetailState, readTabState, selectionKey, UNLOAD } from "./pageState";
+import { readTabState, tabViewStore, UNLOAD, type TabView } from "./pageState";
 
-const draft = { title: "카드", description: "", body: "본문", type: "task", status: "todo", assignee: "me", priority: "medium", points: 3, start: "2026-06-01", due: "2026-06-02" };
+describe("the tab state of the tab", () => {
+  it("is written at each change of the view or the scope, and a tab restored from it shows the same view and scope", () => {
+    const written: TabView[] = [];
+    const tab = tabViewStore(null, (v) => written.push(v));
+    expect(tab.get()).toEqual({ view: "outline", scope: "direct" });
+    tab.set({ view: "board" });
+    tab.set({ scope: "all" });
+    tab.set({ view: "board" });
+    expect(written).toEqual([{ view: "board", scope: "direct" }, { view: "board", scope: "all" }]);
 
-describe("the state of a page", () => {
-  it("the tab keeps its view, its scope and its search", () => {
-    expect(readTabState({ view: "board", scope: "all", search: "결제" })).toEqual({ view: "board", scope: "all", search: "결제" });
-    expect(readTabState(null)).toEqual({ view: "outline", scope: "direct", search: "" });
-    expect(readTabState({ view: "nope", scope: 3, search: null })).toEqual({ view: "outline", scope: "direct", search: "" });
+    const restored = tabViewStore(written.at(-1));
+    expect(restored.get()).toEqual({ view: "board", scope: "all" });
   });
 
-  it("the board section keeps its search", () => {
-    expect(readBoardSectionState({ search: "WMP" })).toEqual({ search: "WMP" });
-    expect(readBoardSectionState("WMP")).toEqual({ search: "" });
+  it("tells its subscribers of each change until they stop", () => {
+    const tab = tabViewStore({ view: "gantt", scope: "direct" });
+    const seen: TabView[] = [];
+    const stop = tab.subscribe(() => seen.push(tab.get()));
+    tab.set({ view: "table" });
+    stop();
+    tab.set({ view: "calendar" });
+    expect(seen).toEqual([{ view: "table", scope: "direct" }]);
   });
 
-  it("the detail section keeps the draft of the card that the selection names", () => {
-    const create = selectionKey({ create: "todo", parent: "E2" });
-    expect(create).not.toBe(selectionKey({ create: "todo" }));
-    expect(readDetailState({ selection: create, editing: false, draft }, { create: "todo", parent: "E2" })).toEqual({ editing: false, draft });
-    const card = selectionKey({ id: "WMP-3" });
-    expect(readDetailState({ selection: card, editing: true, draft }, { id: "WMP-3" })).toEqual({ editing: true, draft });
-    // A draft of another selection, or a value that is no draft, is not restored.
-    expect(readDetailState({ selection: card, editing: true, draft }, { id: "WMP-4" })).toBeNull();
-    expect(readDetailState({ selection: card, editing: true, draft: { ...draft, points: "3" } }, { id: "WMP-3" })).toBeNull();
-    expect(readDetailState(null, { id: "WMP-3" })).toBeNull();
+  it("reads a value of another form as the start of the tab", () => {
+    expect(readTabState(null)).toEqual({ view: "outline", scope: "direct" });
+    expect(readTabState({ view: "nope", scope: 3 })).toEqual({ view: "outline", scope: "direct" });
+    expect(tabViewStore(null, undefined, "board").get()).toEqual({ view: "board", scope: "direct" });
   });
 });
 
-it("plugin.json lets the memory saver unload the tab and each section", () => {
+it("plugin.json lets the memory saver unload the tab and the board and tree sections, and keeps the detail section", () => {
   const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../plugin.json"), "utf8"));
   expect(manifest.surface.unload).toEqual(UNLOAD);
   expect(manifest.background).toBeUndefined();
-  for (const section of manifest.sections) expect([section.id, section.unload]).toEqual([section.id, UNLOAD]);
+  const unload = Object.fromEntries(manifest.sections.map((s: { id: string; unload?: unknown }) => [s.id, s.unload ?? null]));
+  expect(unload).toEqual({ "kanban.board": UNLOAD, "kanban.tree": UNLOAD, "kanban.detail": null });
 });

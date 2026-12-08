@@ -35,13 +35,8 @@ The store records `plugin.kanban.board.held {page, cards, bytes}` after each rea
 
 ## Unload
 
-The tab and each section declare `unload` `{format: 1, maxBytes: 65536}`, so the memory saver of core may unload a hidden one (core `docs/spec/plugins.md#memory-saver`). The service holds the board and the project data holds the focus and the selection, so a page writes to its tab state only what lives in it alone, at each change, and reads it when it is restored:
+The tab and the board and tree sections declare `unload` `{format: 1, maxBytes: 256}`, so the memory saver of core may unload a hidden one (core `docs/spec/plugins.md#memory-saver`). The service holds the board and the project data holds the focus and the selection, so the tab writes to its tab state only `{view, scope}`, the shown view and the scope of the board, at each change, also a change by `focus.set`, and reads it before it draws when it is restored. The state is the tab state store of core (`tab-state.json`). The sections write nothing.
 
-| Page | Tab state |
-|---|---|
-| tab | `{view, scope, search}`: the shown view, the scope of the board and the search |
-| board section | `{search}` |
-| tree section | nothing |
-| detail section | `{selection, editing, draft}`: the open form of the card or of the new card that the selection names, with its draft |
+An unloaded page gives up everything else: the search of the tab and of the board section, the scroll position, the input focus and an outline title that the person typed and did not commit, which the outline commits when the input loses the focus.
 
-A restored detail section shows the draft only for the selection that it was written for. An unloaded page gives up everything else: the scroll position, the input focus and an outline title that the person typed and did not commit, which the outline commits when the input loses the focus. A draft larger than `maxBytes` is refused by core, which reports the error of the page.
+The detail section declares no `unload`: its form holds a draft that lives only in the page, and the `form` protection of core covers document regions, not the page of a view.
