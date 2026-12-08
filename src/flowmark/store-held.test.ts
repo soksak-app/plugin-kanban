@@ -1,5 +1,6 @@
-// What the board store of a page holds, as numbers that a person reads: the cards and the bytes of each copy of them. Each page of the
-// plugin (the tab, the three sections and the service) opens its own store, so these numbers name the memory of the board per page.
+// What the board store holds, as numbers that a person reads: the cards and the bytes of each copy of them. Only the service opens the
+// store (docs/spec/pages.md), and it holds each card once: the fields that a write compares are the card itself, apart from its rank and
+// the fields of the file that the card cannot hold.
 import { describe, expect, it } from "vitest";
 import { createMarkdownStore, type BoardPort } from "./store";
 
@@ -30,6 +31,18 @@ describe("held", () => {
     expect(held.cards).toBe(2);
     expect(held.bytes.nodes).toBe(bytes(store.get()));
     expect(held.bytes.known).toBeGreaterThan(0);
+  });
+
+  it("holds each card once: beside the cards it keeps only the rank and the fields of the file that the card cannot hold", async () => {
+    const full = { status: "todo", type: "task", priority: "medium", assignee: "AK" };
+    const records = [
+      { key: "WMP-1", fields: { ...full, title: "첫 카드", rank: "a0" } },
+      // No assignee in the file: the card shows "me", so the written field (none) is kept apart from the card.
+      { key: "WMP-2", fields: { ...full, assignee: undefined, title: "둘째", parent: "WMP-1", rank: "a1" } },
+    ];
+    const store = createMarkdownStore(listingPort(records));
+    await store.init();
+    expect(store.held().bytes.known).toBe(bytes([["WMP-1", { rank: "a0" }], ["WMP-2", { rank: "a1", file: { assignee: null } }]]));
   });
 
   it("reports what the store holds after each read of the files", async () => {
