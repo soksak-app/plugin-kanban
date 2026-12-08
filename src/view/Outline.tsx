@@ -170,7 +170,8 @@ export default function Outline({ store, nodes, focusId, setFocusId, onOpen, lan
                   <button onClick={() => setFocusId(row.id)} title={t("drillInTitle", lang)} style={{ width: 15, height: 15, borderRadius: 5, background: hexA(m.color, 0.2), border: `1.5px solid ${m.color}`, flex: "none", cursor: "pointer", padding: 0 }} />
                 )}
                 <input
-                  key={row.id}
+                  // 제목이 파일·다른 쪽에서 바뀌면 칸을 다시 만든다(입력 중에는 제목이 blur 전까지 바뀌지 않는다)
+                  key={`${row.id}:${row.title}`}
                   defaultValue={row.title}
                   placeholder={row.isEpic ? t("titlePlaceholderEpic", lang) : t("titlePlaceholder", lang)}
                   data-outline-id={row.id}

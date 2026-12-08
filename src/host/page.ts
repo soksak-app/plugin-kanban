@@ -1,6 +1,6 @@
 // 두 페이지(탭 보드, service)가 같이 쓰는 시작: view bridge, 시작 값, 마크다운 스토어, 명령 등록.
 // @soksak/plugin-api는 앱이 페이지의 import map으로 제공한다(번들에 넣지 않는다).
-import { createViewBridge } from "@soksak/plugin-api/view";
+import { createViewBridge, createViewReporter } from "@soksak/plugin-api/view";
 import { createMarkdownStore } from "@/flowmark/store";
 import type { KanbanStore } from "@/store";
 import { collectCommands, PLUGIN_ID, type CommandSpec } from "./exposes";
@@ -22,15 +22,19 @@ export interface Page {
 export function startPage(where: string): Page {
   const start = (window as unknown as { sokSurface?: Start }).sokSurface;
   if (!start || typeof start.surface !== "string") throw new Error(`${where}: the host gave no start values (window.sokSurface)`);
-  const losses: unknown[] = [];
   let report: ((t: string) => void) | null = null;
+  const early: string[] = [];
   const handlers = (window as unknown as { webkit: { messageHandlers: Record<string, unknown> } }).webkit.messageHandlers;
+  // 호출 수 보고 같은 평상 이벤트는 콘솔로, 잃은 호출만 오류로(bridge가 주는 reporter의 규칙)
   const bridge = createViewBridge({
     handler: handlers["sok-view"],
-    report: (event: unknown) => (report ? report(`view calls of ${PLUGIN_ID}: ${JSON.stringify(event)}`) : losses.push(event)),
+    report: createViewReporter({
+      reportError: (e: Error) => (report ? report(`${where}: ${e.message}`) : early.push(`${where}: ${e.message}`)),
+      console,
+    }),
   });
   report = (text) => void bridge.runtime.log.error("report", { text });
-  for (const e of losses.splice(0)) report(`view calls of ${PLUGIN_ID}: ${JSON.stringify(e)}`);
+  for (const t of early.splice(0)) report(t);
   for (const [type, pick] of [
     ["error", (e: ErrorEvent) => e.error],
     ["unhandledrejection", (e: PromiseRejectionEvent) => e.reason],

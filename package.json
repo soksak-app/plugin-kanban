@@ -24,6 +24,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@soksak/kit": "https://github.com/soksak-app/kit/releases/download/v0.0.24/soksak-kit-0.0.24.tgz",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
