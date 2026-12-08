@@ -71,3 +71,25 @@ export function sharedUi(data: DataRuntime, report: (t: string) => void): Shared
     },
   };
 }
+
+/** The screen state of one page alone, which no other page reads: the design sheet and the tests use it. */
+export function localUi(selected: Selected = {}, focus: string | null = null): SharedUi {
+  const subs = new Set<() => void>();
+  const notify = () => subs.forEach((fn) => fn());
+  return {
+    focus: () => focus,
+    selected: () => selected,
+    setFocus(id) {
+      focus = id;
+      notify();
+    },
+    select(s) {
+      selected = s;
+      notify();
+    },
+    subscribe(fn) {
+      subs.add(fn);
+      return () => subs.delete(fn);
+    },
+  };
+}

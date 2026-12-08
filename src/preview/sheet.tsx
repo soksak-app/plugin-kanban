@@ -5,7 +5,8 @@ import type { ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import type { Node, StatusId } from "@/types";
 import { jsonBytes, type KanbanStore } from "@/store";
-import type { Selected, SharedUi } from "@/host/shared";
+import { localUi, type Selected, type SharedUi } from "@/host/shared";
+import { localClient, type BoardClient } from "@/host/client";
 import App from "@/view/App";
 import { BoardSection, DetailSection, TreeSection } from "@/view/Sections";
 import { GLOBAL_CSS } from "@/styles";
@@ -52,15 +53,6 @@ function memoryStore(): KanbanStore {
     getPrompt: async () => null,
   };
 }
-function memoryUi(selected: Selected = {}, focus: string | null = "WEB-1"): SharedUi {
-  const subs = new Set<() => void>();
-  const ping = () => subs.forEach((f) => f());
-  return {
-    focus: () => focus, selected: () => selected,
-    setFocus(id) { focus = id; ping(); }, select(s) { selected = s; ping(); },
-    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
-  };
-}
 
 const params = new URLSearchParams(location.search);
 const theme = (params.get("t") === "light" ? "light" : "dark") as keyof typeof THEMES;
@@ -77,13 +69,18 @@ const f = params.get("f");
 const host = document.body.appendChild(document.createElement("div"));
 host.style.cssText = "position:fixed;inset:0";
 const store = memoryStore();
+/** One place of the sheet: its own screen state over the one sample board, with the feeds and commands of the service. */
+const place = (selected: Selected, focus: string | null, draw: (client: BoardClient, ui: SharedUi) => ReactElement) => {
+  const ui = localUi(selected, focus);
+  return draw(localClient(store, ui), ui);
+};
 const FRAMES: Record<string, () => ReactElement> = {
-  tab: () => <App store={store} ui={memoryUi({}, null)} />,
-  "tab-board": () => <App store={store} ui={memoryUi({ id: "WEB-4" })} initialView="board" />,
-  top: () => <BoardSection store={store} ui={memoryUi({ id: "WEB-4" })} />,
-  tree: () => <TreeSection store={store} ui={memoryUi({ id: "WEB-4" }, null)} />,
-  detail: () => <DetailSection store={store} ui={memoryUi({ id: "WEB-4" })} />,
-  side: () => <BoardSection store={store} ui={memoryUi({ id: "WEB-4" })} />,
+  tab: () => place({}, null, (client, ui) => <App client={client} ui={ui} />),
+  "tab-board": () => place({ id: "WEB-4" }, "WEB-1", (client, ui) => <App client={client} ui={ui} initialView="board" />),
+  top: () => place({ id: "WEB-4" }, "WEB-1", (client, ui) => <BoardSection client={client} ui={ui} />),
+  tree: () => place({ id: "WEB-4" }, null, (client, ui) => <TreeSection client={client} ui={ui} />),
+  detail: () => place({ id: "WEB-4" }, "WEB-1", (client, ui) => <DetailSection client={client} ui={ui} />),
+  side: () => place({ id: "WEB-4" }, "WEB-1", (client, ui) => <BoardSection client={client} ui={ui} />),
 };
 if (f && FRAMES[f]) createRoot(host).render(FRAMES[f]());
 else {

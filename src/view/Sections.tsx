@@ -1,11 +1,13 @@
-// 사이드바 섹션의 화면: 보드, 이슈 트리, 이슈 상세. 스토어와 공유 화면 상태만 받으므로 앱 페이지와 디자인 시트가 같이 쓴다.
+// 사이드바 섹션의 화면: 보드, 이슈 트리, 이슈 상세. 섹션은 보드를 갖지 않는다: service가 주는 투영(kanban.feed.board, .tree,
+// .detail)과 공유 화면 상태만 받고, 바꿀 때는 plugin 명령을 실행한다(docs/spec/pages.md). 앱 페이지와 디자인 시트가 같이 쓴다.
 // 위·아래 사이드바인지 좌·우인지는 styles.ts의 미디어 쿼리가 맞춘다.
 import { useState, useSyncExternalStore } from "react";
 import type { StatusId } from "@/types";
-import type { KanbanStore } from "@/store";
 import type { SharedUi } from "@/host/shared";
-import { breadcrumb } from "@/core/projections";
-import { useNodes } from "@/view/useStore";
+import type { BoardClient } from "@/host/client";
+import { FEEDS } from "@/host/feeds";
+import { searchBoard } from "@/core/projections";
+import { useFeed } from "@/view/useFeed";
 import Board from "@/view/Board";
 import Tree from "@/view/Tree";
 import Detail from "@/view/Detail";
@@ -13,53 +15,52 @@ import { t } from "@/view/i18n";
 import { Icon, Button, Crumbs, Grow, Shell, TextInput, TopBar } from "@/ui/parts";
 
 const LANG = "ko";
-export type SectionProps = { store: KanbanStore; ui: SharedUi };
+export type SectionProps = { client: BoardClient; ui: SharedUi };
 type P = SectionProps;
 
 function useUi(ui: SharedUi) {
   return { focus: useSyncExternalStore(ui.subscribe, ui.focus), selected: useSyncExternalStore(ui.subscribe, ui.selected) };
 }
 
-export function BoardSection({ store, ui }: P) {
-  const nodes = useNodes(store);
+export function BoardSection({ client, ui }: P) {
+  const board = useFeed(client, FEEDS.board);
   const { focus, selected } = useUi(ui);
   const [search, setSearch] = useState("");
   const create = (status: StatusId) => ui.select({ create: status, ...(focus ? { parent: focus } : {}) });
   return (
     <Shell place="sidebar">
       <TopBar autoHide>
-        <Crumbs items={breadcrumb(nodes, focus)} onPick={ui.setFocus} />
+        <Crumbs items={board?.breadcrumb ?? []} onPick={ui.setFocus} />
         <Grow />
         <TextInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("searchPlaceholder", LANG)} />
         <Button variant="primary" icon onClick={() => create("todo")} title={t("newIssueBtn", LANG)}><Icon name="plus" size={13} /></Button>
       </TopBar>
-      <Board store={store} nodes={nodes} focusId={focus} scope="direct" search={search} selectedId={selected.id} setFocusId={ui.setFocus} onOpen={(id) => ui.select({ id })} onCreate={create} lang={LANG} />
+      {board && <Board client={client} board={searchBoard(board, search)} selectedId={selected.id} setFocusId={ui.setFocus} onOpen={(id) => ui.select({ id })} onCreate={create} lang={LANG} />}
     </Shell>
   );
 }
 
-export function TreeSection({ store, ui }: P) {
-  const nodes = useNodes(store);
-  const { focus, selected } = useUi(ui);
+export function TreeSection({ client, ui }: P) {
+  const tree = useFeed(client, FEEDS.tree);
+  const { selected } = useUi(ui);
   return (
     <Shell place="sidebar">
       <TopBar>
-        <Crumbs items={breadcrumb(nodes, focus)} onPick={ui.setFocus} />
+        <Crumbs items={tree?.breadcrumb ?? []} onPick={ui.setFocus} />
       </TopBar>
       <div className="kb-scroll">
-        <Tree nodes={nodes} focusId={focus} selectedId={selected.id} setFocusId={ui.setFocus} onOpen={(id) => ui.select({ id })} lang={LANG} />
+        {tree && <Tree rows={tree.rows} selectedId={selected.id} setFocusId={ui.setFocus} onOpen={(id) => ui.select({ id })} lang={LANG} />}
       </div>
     </Shell>
   );
 }
 
-export function DetailSection({ store, ui }: P) {
-  const nodes = useNodes(store);
+export function DetailSection({ client, ui }: P) {
+  const detail = useFeed(client, FEEDS.detail);
   const { selected } = useUi(ui);
   return (
     <Shell place="sidebar">
-      <Detail store={store} nodes={nodes} selected={selected} select={ui.select} lang={LANG} />
+      <Detail client={client} node={detail?.node ?? null} selected={selected} select={ui.select} lang={LANG} />
     </Shell>
   );
 }
-

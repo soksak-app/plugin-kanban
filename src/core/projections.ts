@@ -211,6 +211,20 @@ export function toBoard(
   return { focusId, breadcrumb: breadcrumb(nodes, focusId), scope, columns };
 }
 
+/** The board of toBoard(nodes, focus, scope, search) from the board without a search: a page that holds only the projection filters it. */
+export function searchBoard(board: BoardVM, search: string): BoardVM {
+  const q = search.trim().toLowerCase();
+  if (!q) return board;
+  const match = (c: CardVM) => c.key.toLowerCase().includes(q) || c.title.toLowerCase().includes(q);
+  return {
+    ...board,
+    columns: board.columns.map((col) => {
+      const cards = col.cards.filter(match);
+      return { ...col, count: cards.length, bottleneck: col.wip != null && cards.length > col.wip, cards };
+    }),
+  };
+}
+
 // ── 아웃라인/트리 행(focus 이하 재귀 평탄) ──
 export interface OutlineRowVM {
   id: string;

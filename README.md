@@ -76,4 +76,4 @@ node scripts/e2e/kanban.mjs   # socket E2E
 
 ## Architecture
 
-Headless core (`src/core/`: tree · algebra · projections · seed — all pure) ↔ store (`src/store.ts`: app.data mirror + cross-window watch) ↔ commands (`src/commands.ts`) ↔ views (`src/view/`: React + Shadow DOM). Built with esbuild as a single ESM (`main.js`). Persistence uses the app.data `nodes` collection (indexes on parentId/order/status).
+Headless core (`src/core/`: tree · algebra · projections · seed — all pure) ↔ markdown store (`src/flowmark/store.ts`: the cards in `.kanban/` over the flowmark engine sidecar) ↔ commands (`src/commands.ts`) ↔ views (`src/view/`: React + Shadow DOM). The service page alone holds the store and answers the commands; it publishes one projection per kind of page as a status (`kanban.feed.*`), which the tab and the sections watch, and they change the board only through the commands ([docs/spec/pages.md](docs/spec/pages.md)). esbuild bundles one ESM file per page into `ui/`.

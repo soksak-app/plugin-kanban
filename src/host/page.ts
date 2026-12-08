@@ -1,28 +1,33 @@
-// 두 페이지(탭 보드, service)가 같이 쓰는 시작: view bridge, 시작 값, 마크다운 스토어, 명령 등록.
+// The start of every page (tab, sections, service): the view bridge, the start values, the report of errors, the shared screen state
+// and the registration of commands. A page holds no board: the service opens it (service.ts), and a tab or a section watches the
+// projection that the service gives and runs the commands of the plugin (client.ts, docs/spec/pages.md).
 // @soksak/plugin-api는 앱이 페이지의 import map으로 제공한다(번들에 넣지 않는다).
 import { createViewBridge, createViewReporter } from "@soksak/plugin-api/view";
-import { createMarkdownStore } from "@/flowmark/store";
-import type { KanbanStore } from "@/store";
-import { collectCommands, PLUGIN_ID, type CommandSpec } from "./exposes";
-import { SIDECAR, sidecarPort, type SidecarHandle } from "./port";
+import { PLUGIN_ID, type CommandSpec } from "./exposes";
+import { viewClient, type BoardClient } from "./client";
 import { sharedUi, type SharedUi } from "./shared";
 
 export interface Start {
   surface: string;
   project: { id: string; root: string } | null;
+  declarations: unknown;
 }
+
+export type Bridge = ReturnType<typeof createViewBridge>;
 
 export interface Page {
   start: Start;
-  store: KanbanStore;
-  /** 탭·섹션이 같이 보는 화면 상태. project가 없는 페이지에서는 null. */
+  bridge: Bridge;
+  /** 탭·섹션·service가 같이 보는 화면 상태. project가 없는 페이지에서는 null. */
   ui: SharedUi | null;
+  /** The projections and the commands of the service. */
+  client: BoardClient;
   report(text: string): void;
-  /** 명령들을 등록한다(이름은 `kanban.<명령>`). emit은 명령이 보내는 화면 이동 알림. */
-  register(pick: (name: string) => boolean, emit?: (topic: string, payload: unknown) => void): Promise<void>;
+  /** 명령들을 등록한다(이름은 `kanban.<명령>`). */
+  register(specs: Map<string, CommandSpec>, pick: (name: string) => boolean): Promise<void>;
 }
 
-export function startPage(where: string, { ui = false }: { ui?: boolean } = {}): Page {
+export function startPage(where: string): Page {
   const start = (window as unknown as { sokSurface?: Start }).sokSurface;
   if (!start || typeof start.surface !== "string") throw new Error(`${where}: the host gave no start values (window.sokSurface)`);
   let report: ((t: string) => void) | null = null;
@@ -45,21 +50,13 @@ export function startPage(where: string, { ui = false }: { ui?: boolean } = {}):
     addEventListener(type, (e) => report?.(`${where}: ${String((pick as (x: Event) => unknown)(e))}`));
   }
 
-  const port = sidecarPort(bridge.runtime.sidecar(SIDECAR) as SidecarHandle, start.surface);
-  const store = createMarkdownStore(port, {
-    onError: (e) => report?.(`${where}: board write refused, the files were read again: ${e instanceof Error ? e.message : String(e)}`),
-    // The board that this page holds, after each read of the files: each page opens its own store, so the record names the memory of
-    // the board per page.
-    onHeld: (held) => void bridge.runtime.log.info("board.held", { page: where, ...held }),
-  });
-
   return {
     start,
-    store,
-    ui: ui && start.project ? sharedUi(bridge.runtime.data, (t) => report?.(`${where}: ${t}`)) : null,
+    bridge,
+    ui: start.project ? sharedUi(bridge.runtime.data, (t) => report?.(`${where}: ${t}`)) : null,
+    client: viewClient(bridge.runtime),
     report: (t) => report?.(t),
-    async register(pick, emit) {
-      const specs: Map<string, CommandSpec> = collectCommands(store, emit);
+    async register(specs, pick) {
       await Promise.all(
         [...specs]
           .filter(([name]) => pick(name))

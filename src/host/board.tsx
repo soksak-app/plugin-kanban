@@ -1,14 +1,16 @@
-// 탭 페이지 — 보드 화면. 같은 스토어 위에 React 앱을 shadow root에 그린다.
-// 이 탭은 focus.set만 등록한다(열린 보드를 움직이는 명령). 나머지 명령은 service가 답한다.
+// 탭 페이지 — 보드 화면. 탭은 보드를 갖지 않는다: service가 주는 카드(kanban.feed.nodes)를 React 앱으로 shadow root에 그리고,
+// 바꿀 때는 plugin 명령을 실행한다(docs/spec/pages.md). 이 탭은 focus.set만 등록한다(열린 보드를 움직이는 명령).
 import { createRoot } from "react-dom/client";
+import type { Node } from "@/types";
 import App from "@/view/App";
 import { startPage } from "./page";
 import { mountRoot } from "./mount";
-import { TAB_ONLY } from "./exposes";
+import { collectCommands, readStore, TAB_ONLY } from "./exposes";
+import { FEEDS } from "./feeds";
 
 type Nav = { focusId: string | null; view?: string };
 
-const page = startPage("view kanban", { ui: true });
+const page = startPage("view kanban");
 const nav = new Set<(p: Nav) => void>();
 const app = {
   locale: () => "ko",
@@ -21,12 +23,14 @@ const app = {
   },
 };
 
+// focus.set names a card by its key too, which it finds among the cards that the tab watches.
+let cards: Node[] = [];
 page
   .register(
-    (name) => TAB_ONLY.has(name),
-    (topic, payload) => {
+    collectCommands(readStore(() => cards), (topic, payload) => {
       if (topic === "kanban:nav") for (const cb of nav) cb(payload as Nav);
-    },
+    }),
+    (name) => TAB_ONLY.has(name),
   )
   .catch((e) => page.report(`view kanban: commands: ${e instanceof Error ? e.message : String(e)}`));
 
@@ -35,6 +39,6 @@ const host = mountRoot();
 if (!page.start.project) {
   host.textContent = "프로젝트를 연 창에서 보드를 볼 수 있습니다.";
 } else {
-  createRoot(host).render(<App store={page.store} ui={page.ui} app={app as never} />);
-  page.store.init().catch((e) => page.report(`view kanban: the board did not open: ${e instanceof Error ? e.message : String(e)}`));
+  page.client.watch(FEEDS.nodes, (v) => (cards = v));
+  createRoot(host).render(<App client={page.client} ui={page.ui} app={app as never} />);
 }

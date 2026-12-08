@@ -1,6 +1,7 @@
 // 명령 카탈로그(commands.ts)를 현재 앱의 형식으로: exposes.commands 선언과, 페이지에서의 등록.
 // 선언은 plugin.json에 들어가고(test가 어긋남을 잡는다), 등록은 service·tab 페이지가 한다.
 import { registerCommands } from "@/commands";
+import type { Node } from "@/types";
 import type { KanbanStore } from "@/store";
 
 export const PLUGIN_ID = "kanban";
@@ -82,3 +83,23 @@ function firstSentence(s: string): string {
 
 /** 탭 페이지만 등록하는 명령(열린 보드 화면을 움직인다). 나머지는 service가 등록한다. */
 export const TAB_ONLY = new Set(["focus.set"]);
+
+/** The store of the tab page for its own command focus.set, which only reads the cards that the tab watches: the tab holds no board, so a
+ * change is a command of the service (docs/spec/pages.md). */
+export function readStore(get: () => Node[]): KanbanStore {
+  const refuse = (): never => {
+    throw new Error("the tab holds no board: the service of the plugin answers the changes");
+  };
+  return {
+    get,
+    held: () => ({ cards: 0, bytes: { nodes: 0, known: 0 } }),
+    apply: async () => refuse(),
+    subscribe: () => () => {},
+    nextKey: refuse,
+    genId: refuse,
+    init: async () => {},
+    dispose() {},
+    putPrompt: async () => refuse(),
+    getPrompt: async () => refuse(),
+  };
+}

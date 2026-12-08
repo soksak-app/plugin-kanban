@@ -1,10 +1,11 @@
-// plugin.json의 exposes.commands는 명령 카탈로그에서 만든다. 어긋나면 실패하고, UPDATE_MANIFEST=1이면 다시 쓴다.
+// plugin.json의 exposes.commands는 명령 카탈로그에서, exposes.status는 service의 투영(feeds.ts)에서 만든다. 어긋나면 실패하고, UPDATE_MANIFEST=1이면 다시 쓴다.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createMarkdownStore } from "@/flowmark/store";
 import { DATA } from "./shared";
 import { collectCommands, commandDeclarations, PLUGIN_ID } from "./exposes";
+import { FEED_DECLARATIONS } from "./feeds";
 
 const FILE = path.resolve(__dirname, "../../plugin.json");
 
@@ -16,6 +17,8 @@ describe("plugin.json", () => {
   it("exposes.commands는 명령 카탈로그와 같다", () => {
     if (process.env.UPDATE_MANIFEST === "1") {
       manifest.exposes.commands = declared;
+      // The statuses are the projections of the service, which feeds.test.ts checks.
+      manifest.exposes.status = FEED_DECLARATIONS;
       fs.writeFileSync(FILE, JSON.stringify(manifest, null, 2) + "\n");
     }
     expect(manifest.exposes.commands).toEqual(declared);

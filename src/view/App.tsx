@@ -1,10 +1,11 @@
 // 반응 셸 — 헤더(뷰 탭·검색·테마) + stats strip(스킨·진행률·병목) + 뷰 스위치 + 모달.
-// UI 상태(view·theme·skin·focus·search·modal)는 창-로컬. 데이터는 store(useNodes) 단일 진실.
-// 편집은 store.apply(순수 op) — 명령과 같은 데이터 경로 → 교차뷰 일관성.
+// UI 상태(view·theme·skin·focus·search·modal)는 창-로컬. The cards are the projection kanban.feed.nodes of the service, which holds
+// the one board; each edit runs the commands of the plugin (docs/spec/pages.md).
 import { useState, useEffect, useSyncExternalStore } from "react";
 import type { StatusId, ViewId } from "@/types";
-import type { KanbanStore } from "@/store";
-import { useNodes } from "@/view/useStore";
+import type { BoardClient } from "@/host/client";
+import { FEEDS } from "@/host/feeds";
+import { useFeed } from "@/view/useFeed";
 import { tabNodePath, NEW_ISSUE_NODE } from "@/view/nodePaths";
 import { t, VIEW_TABS } from "@/view/i18n";
 import Outline from "@/view/Outline";
@@ -15,14 +16,14 @@ import Timeline from "@/view/Timeline";
 import Table from "@/view/Table";
 import Calendar from "@/view/Calendar";
 import type { SharedUi, Selected } from "@/host/shared";
-import { breadcrumb } from "@/core/projections";
+import { breadcrumb, toBoard, toOutlineRows } from "@/core/projections";
 import { Icon, Toggle, Button, Crumbs, Grow, Segmented, Shell, TextInput, TopBar } from "@/ui/parts";
 
 const NONE: Selected = {};
 
 type Disp = { dispose(): void } | (() => void);
 interface AppProps {
-  store: KanbanStore | null;
+  client: BoardClient;
   // 탭과 사이드바 섹션이 같이 보는 화면 상태(focus, 상세에 열 카드). 없으면 이 탭 안에서만 쓴다.
   ui?: SharedUi | null;
   app?: {
@@ -44,8 +45,8 @@ export function useSharedFocus(ui: SharedUi | null | undefined): [string | null,
   return ui ? [shared, (id) => ui.setFocus(id)] : [local, setLocal];
 }
 
-export default function App({ store, ui, app, initialView = "outline" }: AppProps & { initialView?: ViewId }) {
-  const nodes = useNodes(store);
+export default function App({ client, ui, app, initialView = "outline" }: AppProps & { initialView?: ViewId }) {
+  const nodes = useFeed(client, FEEDS.nodes);
   const [view, setView] = useState<ViewId>(initialView);
   const [search, setSearch] = useState("");
   const [focusId, setFocusId] = useSharedFocus(ui);
@@ -68,7 +69,7 @@ export default function App({ store, ui, app, initialView = "outline" }: AppProp
     return () => dispose(d);
   }, [app]);
 
-  if (!store) return <div style={{ padding: 24, color: "#888" }}>store 준비 중…</div>;
+  if (!nodes) return <div style={{ padding: 24, color: "#888" }}>보드를 여는 중…</div>;
   // 상세와 새 카드 작성은 사이드바의 상세 섹션이 연다(탭 안에 오버레이를 두지 않는다).
   const openDetail = (id: string) => ui?.select({ id });
   const selectedId = selected.id ?? null;
@@ -87,9 +88,9 @@ export default function App({ store, ui, app, initialView = "outline" }: AppProp
         <Button variant="primary" data-node={NEW_ISSUE_NODE} onClick={() => openCreate("todo")}><Icon name="plus" size={12} />{t("newIssueBtn", lang)}</Button>
       </TopBar>
       <main className="kb-scroll" style={{ display: "flex", flexDirection: "column" }}>
-        {view === "outline" && <Outline store={store} nodes={nodes} focusId={focusId} setFocusId={setFocusId} onOpen={openDetail} lang={lang} />}
-        {view === "board" && <Board store={store} nodes={nodes} focusId={focusId} setFocusId={setFocusId} scope={scope} search={search} selectedId={selectedId} onOpen={openDetail} onCreate={openCreate} lang={lang} />}
-        {view === "tree" && <Tree nodes={nodes} focusId={focusId} selectedId={selectedId} setFocusId={setFocusId} onOpen={openDetail} lang={lang} />}
+        {view === "outline" && <Outline client={client} nodes={nodes} focusId={focusId} setFocusId={setFocusId} onOpen={openDetail} lang={lang} />}
+        {view === "board" && <Board client={client} board={toBoard(nodes, focusId, scope, search)} setFocusId={setFocusId} selectedId={selectedId} onOpen={openDetail} onCreate={openCreate} lang={lang} />}
+        {view === "tree" && <Tree rows={toOutlineRows(nodes, focusId)} selectedId={selectedId} setFocusId={setFocusId} onOpen={openDetail} lang={lang} />}
         {view === "gantt" && <Gantt nodes={nodes} onOpen={openDetail} lang={lang} />}
         {view === "timeline" && <Timeline nodes={nodes} onOpen={openDetail} lang={lang} />}
         {view === "table" && <Table nodes={nodes} onOpen={openDetail} lang={lang} />}

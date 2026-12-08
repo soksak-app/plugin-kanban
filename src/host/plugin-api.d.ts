@@ -10,7 +10,31 @@ declare module "@soksak/plugin-api/view" {
         on(listener: (e: { key: string }) => void): unknown;
       };
       log: { error(name: string, data: unknown): unknown; info(name: string, data: unknown): unknown };
+      status: { watch(name: string, listener: (value: unknown) => void): () => void };
+      command(name: string, params: unknown): Promise<unknown>;
+      native: { on(name: string, listener: (data: never) => void): Promise<() => void> };
     };
     commands: { register(name: string, run: (params: unknown, context: unknown) => unknown): Promise<void> };
+    exposure: {
+      register(kind: string, name: string): Promise<unknown>;
+      reply(id: string, payload: unknown): Promise<unknown>;
+      changed(name: string, value: unknown, version: number): Promise<unknown>;
+    };
+  };
+}
+
+declare module "@soksak/plugin-api" {
+  export interface ExposePort {
+    register(kind: string, name: string): Promise<unknown>;
+    onRequest(fn: (request: never) => void): Promise<() => void>;
+    reply(id: string, payload: unknown): Promise<unknown>;
+    changed(name: string, value: unknown, version: number): Promise<unknown>;
+    report(text: string): unknown;
+  }
+  export function createExpose(
+    port: ExposePort,
+    load: () => unknown,
+  ): {
+    status(name: string, read: () => unknown, subscribe: (fn: (value: unknown) => void) => () => void): Promise<void>;
   };
 }

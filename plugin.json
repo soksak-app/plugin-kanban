@@ -22,7 +22,106 @@
     "@soksak/sidecar-flowmark-engine": ">=0.0.1"
   },
   "exposes": {
-    "status": [],
+    "status": [
+      {
+        "name": "kanban.feed.nodes",
+        "description": "Every card of the board, which the tab projects into its views.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      {
+        "name": "kanban.feed.board",
+        "description": "The board of the cards under the shared focus, by status column.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "focusId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "breadcrumb": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "scope": {
+              "type": "string"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "kanban.feed.tree",
+        "description": "The breadcrumb of the shared focus and the outline rows under it.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "breadcrumb": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "kanban.feed.detail",
+        "description": "The card that the shared selection names, or null.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    ],
     "commands": [
       {
         "name": "kanban.prompt.put",
@@ -147,6 +246,12 @@
             },
             "points": {
               "type": "number"
+            },
+            "start": {
+              "type": "string"
+            },
+            "due": {
+              "type": "string"
             },
             "after": {
               "type": "string"

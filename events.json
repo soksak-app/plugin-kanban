@@ -20,7 +20,7 @@
           "text"
         ]
       },
-      "description": "An error of a page of the board: a failed open or write of the board, a refused command registration, an uncaught error or rejection, or a lost call of the view bridge; text names the page and the reason."
+      "description": "An error of a page of the board: a failed open or write of the board, a refused command registration or status registration, a refused command of a change, an uncaught error or rejection, or a lost call of the view bridge; text names the page and the reason."
     },
     "plugin.kanban.board.held": {
       "layer": "plugin",
@@ -58,7 +58,7 @@
           "bytes"
         ]
       },
-      "description": "What the board store of a page holds after a read of the files: the page, its cards and the UTF-8 bytes of the JSON of each copy of them (nodes, the cards that the views read; known, the written fields that a write compares)."
+      "description": "What the board store holds after a read of the files, which only the service opens: the page, its cards and the UTF-8 bytes of the JSON of each copy of them (nodes, the cards that the views read; known, the written fields that a write compares)."
     }
   }
 }
