@@ -5,6 +5,7 @@ import { createMarkdownStore } from "@/flowmark/store";
 import type { KanbanStore } from "@/store";
 import { collectCommands, PLUGIN_ID, type CommandSpec } from "./exposes";
 import { SIDECAR, sidecarPort, type SidecarHandle } from "./port";
+import { sharedUi, type SharedUi } from "./shared";
 
 export interface Start {
   surface: string;
@@ -14,12 +15,14 @@ export interface Start {
 export interface Page {
   start: Start;
   store: KanbanStore;
+  /** 탭·섹션이 같이 보는 화면 상태. project가 없는 페이지에서는 null. */
+  ui: SharedUi | null;
   report(text: string): void;
   /** 명령들을 등록한다(이름은 `kanban.<명령>`). emit은 명령이 보내는 화면 이동 알림. */
   register(pick: (name: string) => boolean, emit?: (topic: string, payload: unknown) => void): Promise<void>;
 }
 
-export function startPage(where: string): Page {
+export function startPage(where: string, { ui = false }: { ui?: boolean } = {}): Page {
   const start = (window as unknown as { sokSurface?: Start }).sokSurface;
   if (!start || typeof start.surface !== "string") throw new Error(`${where}: the host gave no start values (window.sokSurface)`);
   let report: ((t: string) => void) | null = null;
@@ -50,6 +53,7 @@ export function startPage(where: string): Page {
   return {
     start,
     store,
+    ui: ui && start.project ? sharedUi(bridge.runtime.data, (t) => report?.(`${where}: ${t}`)) : null,
     report: (t) => report?.(t),
     async register(pick, emit) {
       const specs: Map<string, CommandSpec> = collectCommands(store, emit);

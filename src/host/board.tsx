@@ -2,13 +2,13 @@
 // 이 탭은 focus.set만 등록한다(열린 보드를 움직이는 명령). 나머지 명령은 service가 답한다.
 import { createRoot } from "react-dom/client";
 import App from "@/view/App";
-import { GLOBAL_CSS } from "@/styles";
 import { startPage } from "./page";
+import { mountRoot } from "./mount";
 import { TAB_ONLY } from "./exposes";
 
 type Nav = { focusId: string | null; view?: string };
 
-const page = startPage("view kanban");
+const page = startPage("view kanban", { ui: true });
 const nav = new Set<(p: Nav) => void>();
 const app = {
   locale: () => "ko",
@@ -30,19 +30,11 @@ page
   )
   .catch((e) => page.report(`view kanban: commands: ${e instanceof Error ? e.message : String(e)}`));
 
-const container = document.body.appendChild(document.createElement("div"));
-container.style.cssText = "position:fixed;inset:0";
-const shadow = container.attachShadow({ mode: "open" });
-const style = document.createElement("style");
-style.textContent = GLOBAL_CSS;
-shadow.appendChild(style);
-const host = shadow.appendChild(document.createElement("div"));
-host.className = "kanban-root";
-host.style.cssText = "position:absolute;inset:0;overflow:hidden";
+const host = mountRoot();
 
 if (!page.start.project) {
   host.textContent = "프로젝트를 연 창에서 보드를 볼 수 있습니다.";
 } else {
-  createRoot(host).render(<App store={page.store} app={app as never} viewId={page.start.surface} />);
+  createRoot(host).render(<App store={page.store} ui={page.ui} app={app as never} />);
   page.store.init().catch((e) => page.report(`view kanban: the board did not open: ${e instanceof Error ? e.message : String(e)}`));
 }

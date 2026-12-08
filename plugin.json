@@ -719,5 +719,91 @@
       }
     ],
     "element": []
+  },
+  "sections": [
+    {
+      "id": "kanban.board",
+      "name": "보드",
+      "composition": {
+        "kind": "view",
+        "page": "ui/board-section.html"
+      },
+      "height": "fill"
+    },
+    {
+      "id": "kanban.tree",
+      "name": "이슈 트리",
+      "composition": {
+        "kind": "view",
+        "page": "ui/tree.html"
+      },
+      "height": "fill"
+    },
+    {
+      "id": "kanban.detail",
+      "name": "이슈 상세",
+      "composition": {
+        "kind": "view",
+        "page": "ui/detail.html"
+      },
+      "height": "fill"
+    }
+  ],
+  "data": {
+    "focus": {
+      "schema": {
+        "type": "string"
+      },
+      "default": ""
+    },
+    "selected": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "create": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          }
+        }
+      },
+      "default": {}
+    }
+  },
+  "sidebars": {
+    "sets": [
+      {
+        "id": "board",
+        "title": "칸반 보드",
+        "sections": [
+          "kanban.board"
+        ],
+        "layout": "list"
+      },
+      {
+        "id": "issues",
+        "title": "이슈",
+        "sections": [
+          "kanban.tree"
+        ],
+        "layout": "list"
+      },
+      {
+        "id": "detail",
+        "title": "이슈 상세",
+        "sections": [
+          "kanban.detail"
+        ],
+        "layout": "list"
+      }
+    ],
+    "card": {
+      "left": "issues",
+      "right": "detail"
+    }
   }
 }

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createMarkdownStore } from "@/flowmark/store";
+import { DATA } from "./shared";
 import { collectCommands, commandDeclarations, PLUGIN_ID } from "./exposes";
 
 const FILE = path.resolve(__dirname, "../../plugin.json");
@@ -24,4 +25,9 @@ describe("plugin.json", () => {
     expect(manifest.id).toBe(PLUGIN_ID);
     for (const c of declared) expect(c.name).toMatch(/^kanban\.[a-z0-9.-]+$/);
   });
+});
+
+it("plugin.json data matches the shared ui state", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "../../plugin.json"), "utf8"));
+  expect(manifest.data).toEqual(DATA);
 });

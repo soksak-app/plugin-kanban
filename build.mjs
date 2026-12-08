@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 
 const opts = {
-  entryPoints: { board: "src/host/board.tsx", service: "src/host/service.ts" },
+  entryPoints: { board: "src/host/board.tsx", service: "src/host/service.ts", tree: "src/host/tree.tsx", "board-section": "src/host/board-section.tsx", detail: "src/host/detail.tsx" },
   bundle: true,
   format: "esm",
   platform: "browser",
