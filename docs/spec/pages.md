@@ -32,3 +32,16 @@ A page runs the commands of the plugin for each change: `node.add`, `node.edit`,
 ## Measure
 
 The store records `plugin.kanban.board.held {page, cards, bytes}` after each read of the files, with the UTF-8 bytes of the JSON of each copy that it keeps. With one owner, only the service records it.
+
+## Unload
+
+The tab and each section declare `unload` `{format: 1, maxBytes: 65536}`, so the memory saver of core may unload a hidden one (core `docs/spec/plugins.md#memory-saver`). The service holds the board and the project data holds the focus and the selection, so a page writes to its tab state only what lives in it alone, at each change, and reads it when it is restored:
+
+| Page | Tab state |
+|---|---|
+| tab | `{view, scope, search}`: the shown view, the scope of the board and the search |
+| board section | `{search}` |
+| tree section | nothing |
+| detail section | `{selection, editing, draft}`: the open form of the card or of the new card that the selection names, with its draft |
+
+A restored detail section shows the draft only for the selection that it was written for. An unloaded page gives up everything else: the scroll position, the input focus and an outline title that the person typed and did not commit, which the outline commits when the input loses the focus. A draft larger than `maxBytes` is refused by core, which reports the error of the page.
