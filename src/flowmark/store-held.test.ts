@@ -35,10 +35,11 @@ describe("held", () => {
 
   it("holds each card once: beside the cards it keeps only the rank and the fields of the file that the card cannot hold", async () => {
     const full = { status: "todo", type: "task", priority: "medium", assignee: "AK" };
+    const unassigned = { status: "todo", type: "task", priority: "medium" };
     const records = [
       { key: "WMP-1", fields: { ...full, title: "첫 카드", rank: "a0" } },
       // No assignee in the file: the card shows "me", so the written field (none) is kept apart from the card.
-      { key: "WMP-2", fields: { ...full, assignee: undefined, title: "둘째", parent: "WMP-1", rank: "a1" } },
+      { key: "WMP-2", fields: { ...unassigned, title: "둘째", parent: "WMP-1", rank: "a1" } },
     ];
     const store = createMarkdownStore(listingPort(records));
     await store.init();

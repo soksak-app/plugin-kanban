@@ -27,9 +27,23 @@ export class BoardError extends Error {
   }
 }
 
+/** A card as the files hold it: the card itself (the same object that the views read until a change replaces it), its rank, and the
+ * fields of the file that the card cannot hold (file), such as an assignee that the file leaves out and the card shows as "me". */
 interface Known {
-  fields: Fields;
+  node: Node;
   rank: string;
+  file?: Fields;
+}
+
+/** The fields that the files hold for a known card, which a write compares. */
+const fieldsOf = (k: Known): Fields => (k.file ? { ...toFields(k.node), ...k.file } : toFields(k.node));
+
+/** The fields that differ from the fields of the card, or undefined when the card holds them all. */
+function apart(node: Node, fields: Fields): Fields | undefined {
+  const shown = toFields(node);
+  let out: Fields | undefined;
+  for (const k of Object.keys(shown)) if (JSON.stringify(shown[k]) !== JSON.stringify(fields[k])) (out ??= {})[k] = fields[k];
+  return out;
 }
 
 export interface MarkdownStoreOptions {
@@ -90,7 +104,7 @@ export function createMarkdownStore(port: BoardPort, opts: MarkdownStoreOptions 
       n.collapsed = collapsed.has(n.id);
       next.push(n);
       const { rank, ...rest } = r.fields;
-      nextKnown.set(r.key, { fields: normalize(rest), rank: String(rank ?? "") });
+      nextKnown.set(r.key, { node: n, rank: String(rank ?? ""), file: apart(n, normalize(rest)) });
     }
     nodes = next;
     known = nextKnown;
@@ -99,7 +113,8 @@ export function createMarkdownStore(port: BoardPort, opts: MarkdownStoreOptions 
   }
 
   function held(): Held {
-    return { cards: nodes.length, bytes: { nodes: jsonBytes(nodes), known: jsonBytes([...known]) } };
+    // known holds the cards by reference: its own bytes are the rank and the fields apart from the card.
+    return { cards: nodes.length, bytes: { nodes: jsonBytes(nodes), known: jsonBytes([...known].map(([id, k]) => [id, { rank: k.rank, file: k.file }])) } };
   }
 
   /** 엔진이 돌려준 필드를 toFields와 같은 모양으로(없는 값 null, 목록 기본 []). */
@@ -158,21 +173,25 @@ export function createMarkdownStore(port: BoardPort, opts: MarkdownStoreOptions 
       for (const [k, v] of Object.entries(f)) if (v !== null && !(Array.isArray(v) && v.length === 0)) body[k] = v;
       body.rank = rankOf.get(n.id);
       await call({ operation: "insert", entity: "node", key: n.id, fields: body });
-      known.set(n.id, { fields: normalize(f), rank: rankOf.get(n.id) as string });
+      known.set(n.id, { node: n, rank: rankOf.get(n.id) as string, file: apart(n, normalize(f)) });
     }
 
     // 수정: 바뀐 필드만, 바꾸기 전 값을 expected로
     for (const n of next) {
       const k = known.get(n.id) as Known;
-      const { patch, expected } = diffFields(k.fields, want.get(n.id) as Fields);
+      const { patch, expected } = diffFields(fieldsOf(k), want.get(n.id) as Fields);
       const rank = rankOf.get(n.id) as string;
       if (rank !== k.rank) {
         patch.rank = rank;
         expected.rank = k.rank;
       }
-      if (Object.keys(patch).length === 0) continue;
+      if (Object.keys(patch).length === 0) {
+        // Nothing to write: the card that the views read becomes the known card, so the store keeps no older object of it.
+        if (k.node !== n) known.set(n.id, { node: n, rank: k.rank, file: apart(n, fieldsOf(k)) });
+        continue;
+      }
       await call({ operation: "update", entity: "node", key: n.id, patch, expected });
-      known.set(n.id, { fields: { ...(want.get(n.id) as Fields) }, rank });
+      known.set(n.id, { node: n, rank, file: apart(n, want.get(n.id) as Fields) });
     }
 
     // 삭제: 깊은 카드부터(자식이 부모를 가리키는 동안 부모는 지울 수 없다)

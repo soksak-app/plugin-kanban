@@ -19,6 +19,7 @@ function recordingPort(records: { key: string; fields: Record<string, unknown> }
 }
 
 const full = { status: "todo", type: "task", priority: "medium", assignee: "AK" };
+const unassigned = { status: "todo", type: "task", priority: "medium" };
 
 describe("the writes of the store", () => {
   it("update only the changed fields against the values of the files", async () => {
@@ -39,7 +40,7 @@ describe("the writes of the store", () => {
   });
 
   it("write the value that the card shows for a field that the file does not hold", async () => {
-    const { port, writes } = recordingPort([{ key: "WMP-1", fields: { ...full, assignee: undefined, title: "카드", rank: "i" } }]);
+    const { port, writes } = recordingPort([{ key: "WMP-1", fields: { ...unassigned, title: "카드", rank: "i" } }]);
     const store = createMarkdownStore(port);
     await store.init();
     await store.apply((ns) => ns.map((n) => ({ ...n, title: "새 제목" })));

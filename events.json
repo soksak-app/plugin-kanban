@@ -58,7 +58,7 @@
           "bytes"
         ]
       },
-      "description": "What the board store holds after a read of the files, which only the service opens: the page, its cards and the UTF-8 bytes of the JSON of each copy of them (nodes, the cards that the views read; known, the written fields that a write compares)."
+      "description": "What the board store holds after a read of the files, which only the service opens: the page, its cards and the UTF-8 bytes of the JSON of each copy of them (nodes, the cards that the views read; known, what the store keeps beside the cards for a write to compare: the rank of each card and the fields of the file that the card cannot hold)."
     }
   }
 }

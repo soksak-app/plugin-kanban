@@ -83,7 +83,8 @@ function disposeOf(d: Disposable | (() => void)): void {
 }
 
 /** What a board store holds: its cards and the UTF-8 bytes of the JSON of each copy of them (nodes: the cards that the views read,
- * known: the written fields of each card that a write compares). */
+ * known: what the store keeps beside the cards for a write to compare, which is the rank of each card and the fields of the file that the
+ * card cannot hold). */
 export interface Held {
   cards: number;
   bytes: { nodes: number; known: number };
