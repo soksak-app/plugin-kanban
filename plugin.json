@@ -5,6 +5,7 @@
   "description": "프로젝트 폴더의 마크다운 카드(.kanban/)를 보드·아웃라인·간트·타임라인·트리·표·캘린더로 보고 고친다. 카드는 git으로 이력이 남는다.",
   "mark": "▦",
   "icon": "<rect x=\"2.5\" y=\"2.5\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M6.2 2.5v11M9.8 2.5v11\"/>",
+  "events": "events.json",
   "surface": {
     "composition": {
       "kind": "view",

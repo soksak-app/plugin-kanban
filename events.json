@@ -1,0 +1,64 @@
+{
+  "schema": 3,
+  "layers": [
+    "plugin"
+  ],
+  "events": {
+    "plugin.kanban.report": {
+      "layer": "plugin",
+      "class": "lifecycle",
+      "level": "error",
+      "fields": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "description": "An error of a page of the board: a failed open or write of the board, a refused command registration, an uncaught error or rejection, or a lost call of the view bridge; text names the page and the reason."
+    },
+    "plugin.kanban.board.held": {
+      "layer": "plugin",
+      "class": "lifecycle",
+      "level": "info",
+      "fields": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string"
+          },
+          "cards": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "type": "integer"
+              },
+              "known": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nodes",
+              "known"
+            ]
+          }
+        },
+        "required": [
+          "page",
+          "cards",
+          "bytes"
+        ]
+      },
+      "description": "What the board store of a page holds after a read of the files: the page, its cards and the UTF-8 bytes of the JSON of each copy of them (nodes, the cards that the views read; known, the written fields that a write compares)."
+    }
+  }
+}
