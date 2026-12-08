@@ -36,10 +36,11 @@ describe("the tab state of the tab", () => {
   });
 });
 
-it("plugin.json lets the memory saver unload the tab and the board and tree sections, and keeps the detail section", () => {
+it("plugin.json lets the memory saver unload the tab and each section", () => {
   const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../plugin.json"), "utf8"));
   expect(manifest.surface.unload).toEqual(UNLOAD);
   expect(manifest.background).toBeUndefined();
   const unload = Object.fromEntries(manifest.sections.map((s: { id: string; unload?: unknown }) => [s.id, s.unload ?? null]));
-  expect(unload).toEqual({ "kanban.board": UNLOAD, "kanban.tree": UNLOAD, "kanban.detail": null });
+  // The detail section reports its unsaved form as modified (detailForm.test.ts), which keeps it while the form holds input.
+  expect(unload).toEqual({ "kanban.board": UNLOAD, "kanban.tree": UNLOAD, "kanban.detail": UNLOAD });
 });
