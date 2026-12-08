@@ -1,15 +1,18 @@
 {
   "name": "@soksak/plugin-kanban",
   "private": true,
-  "version": "0.0.2",
+  "version": "0.0.3",
   "type": "module",
   "description": "칸반 플러그인 — 프로젝트 폴더의 마크다운 카드(.kanban/)를 여러 뷰로 보고 고친다",
+  "license": "MIT",
+  "repository": "https://github.com/soksak-app/plugin-kanban",
   "engines": {
     "soksak": "^0.0.76"
   },
   "files": [
     "plugin.json",
-    "ui"
+    "ui",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node build.mjs",
