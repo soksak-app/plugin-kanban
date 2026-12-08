@@ -30,8 +30,9 @@ export function Icon({ name, size = 14 }: { name: IconName; size?: number }) {
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
-  return <div className="kb">{children}</div>;
+/** 화면의 뿌리. place="sidebar"면 앱 사이드바의 바탕(--card)을 그대로 쓴다: 캡션과 섹션이 한 면으로 이어진다. */
+export function Shell({ children, place }: { children: ReactNode; place?: "sidebar" }) {
+  return <div className="kb" {...(place ? { "data-place": place } : {})}>{children}</div>;
 }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "quiet" | "danger"; icon?: boolean };

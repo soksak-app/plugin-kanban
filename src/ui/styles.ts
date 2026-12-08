@@ -5,6 +5,8 @@ export const UI_CSS = `
 .kb{--kb-bg:var(--bg);--kb-panel:var(--card);--kb-sunk:var(--bg2);--kb-side:var(--bg1);--kb-ink:var(--fg);--kb-ink2:var(--fg2);--kb-ink3:var(--fg3);--kb-rule:var(--line);--kb-rule2:var(--line2);--kb-acc:var(--rail);--kb-accbg:var(--acc-soft);--kb-accfg:var(--acc-fg,#fff);--kb-mono:var(--font-mono,ui-monospace,Menlo,monospace);
   position:absolute;inset:0;display:flex;flex-direction:column;background:var(--kb-bg);color:var(--kb-ink);font:13px/1.45 var(--font,system-ui,sans-serif);overflow:hidden}
 .kb *{box-sizing:border-box;min-width:0}
+/* 사이드바 섹션: 앱 사이드바와 같은 바탕, 그 위에서 한 단계 낮은 면 */
+.kb[data-place=sidebar]{--kb-bg:var(--card);--kb-panel:var(--card);--kb-sunk:var(--bg4);--kb-side:var(--card)}
 .kb button,.kb input,.kb select,.kb textarea{font:inherit;color:inherit}
 .kb ::-webkit-scrollbar{width:8px;height:8px}
 .kb ::-webkit-scrollbar-thumb{background:var(--kb-rule);border-radius:8px;border:2px solid transparent;background-clip:content-box}
@@ -198,8 +200,8 @@ textarea.kb-input{height:auto;min-height:96px;padding:8px 9px;resize:vertical;li
   .kb-steps>button>span{display:none}
   .kb-props>div{grid-template-columns:minmax(52px,38%) minmax(0,1fr)}
 }
-/* 좌·우 사이드바처럼 폭이 좁으면: 컬럼을 위에서 아래로 쌓는다(높이로 판정하지 않는다: 넓고 긴 탭도 세로로 길다) */
-@media (max-width:420px){
+/* 좌·우 사이드바처럼 폭이 좁으면: 컬럼을 위에서 아래로 쌓는다(좁고 세로로 길 때만: 넓은 탭이나 낮은 위쪽 사이드바는 가로로 둔다) */
+@media (max-width:420px) and (orientation:portrait){
   .kb-board{grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:max-content;gap:8px;padding:8px}
   .kb-col-body{overflow:visible}
   .kb-form{grid-template-columns:minmax(0,1fr)}

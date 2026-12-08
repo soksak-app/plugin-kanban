@@ -25,7 +25,7 @@ export const SKIN_CSS = `
 .kb .kb-props>div{border-bottom:1px dashed var(--kb-rule)}
 .kb .kb-btn,.kb .kb-input,.kb .kb-seg,.kb .kb-seg>button,.kb .kb-chip{border-radius:0}
 .kb .kb-av{border-radius:3px}
-@media (max-width:420px){
+@media (max-width:420px) and (orientation:portrait){
   .kb .kb-col{border-right:0;border-bottom:1px solid var(--kb-rule)}
 }
 `;

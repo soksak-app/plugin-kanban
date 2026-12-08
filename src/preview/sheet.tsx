@@ -88,7 +88,7 @@ if (f && FRAMES[f]) createRoot(host).render(FRAMES[f]());
 else {
   host.style.cssText = "";
   document.body.style.cssText = `margin:0;background:${theme === "dark" ? "#0b0b0f" : "#dddee4"};color:var(--fg);font:13px/1.5 ${FONT};overflow:auto`;
-  const frame = (id: string, w: number, h: number, label: string) => `<figure style="margin:0;display:grid;gap:6px;align-content:start"><figcaption style="color:var(--fg3);font-size:11px">${label} · ${w}×${h}</figcaption><iframe src="?f=${id}&t=${theme}" width="${w}" height="${h}" style="border:1px solid var(--line2);border-radius:8px;background:var(--bg)"></iframe></figure>`;
+  const frame = (id: string, w: number, h: number, label: string) => `<figure style="margin:0;display:grid;gap:6px;align-content:start"><figcaption style="color:var(--fg3);font-size:11px">${label} · ${w}×${h}</figcaption><iframe src="?f=${id}&t=${theme}" width="${w}" height="${h}" style="border:1px solid var(--line2);border-radius:8px;background:${id === "tab" || id === "tab-board" ? "var(--bg)" : "var(--card)"}"></iframe></figure>`;
   host.innerHTML = `<main style="padding:20px;display:grid;gap:18px;max-width:1300px">
     <header><h1 style="margin:0;font-size:24px">칸반 화면 · 원장</h1><p style="margin:4px 0 0;color:var(--fg2)">앱과 같은 컴포넌트와 스타일시트. 카드는 예시 프로젝트(웹사이트 개편)이고, 앱 테마는 midnight. <a style="color:var(--rail)" href="?t=${theme === "dark" ? "light" : "dark"}">${theme === "dark" ? "밝은" : "어두운"} 테마로 보기</a></p></header>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:start">${frame("top", 750, 160, "위쪽 사이드바: 보드")}</div>

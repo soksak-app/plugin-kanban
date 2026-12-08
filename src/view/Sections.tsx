@@ -26,7 +26,7 @@ export function BoardSection({ store, ui }: P) {
   const [search, setSearch] = useState("");
   const create = (status: StatusId) => ui.select({ create: status, ...(focus ? { parent: focus } : {}) });
   return (
-    <Shell>
+    <Shell place="sidebar">
       <TopBar autoHide>
         <Crumbs items={breadcrumb(nodes, focus)} onPick={ui.setFocus} />
         <Grow />
@@ -42,7 +42,7 @@ export function TreeSection({ store, ui }: P) {
   const nodes = useNodes(store);
   const { focus, selected } = useUi(ui);
   return (
-    <Shell>
+    <Shell place="sidebar">
       <TopBar>
         <Crumbs items={breadcrumb(nodes, focus)} onPick={ui.setFocus} />
       </TopBar>
@@ -57,7 +57,7 @@ export function DetailSection({ store, ui }: P) {
   const nodes = useNodes(store);
   const { selected } = useUi(ui);
   return (
-    <Shell>
+    <Shell place="sidebar">
       <Detail store={store} nodes={nodes} selected={selected} select={ui.select} lang={LANG} />
     </Shell>
   );
