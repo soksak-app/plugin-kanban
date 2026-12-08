@@ -1,7 +1,7 @@
 {
   "name": "@soksak/plugin-kanban",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "description": "칸반 플러그인 — 프로젝트 폴더의 마크다운 카드(.kanban/)를 여러 뷰로 보고 고친다",
   "engines": {
