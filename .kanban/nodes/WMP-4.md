@@ -1,5 +1,5 @@
 ---
-status: todo
+status: inprogress
 type: story
 priority: high
 rank: y

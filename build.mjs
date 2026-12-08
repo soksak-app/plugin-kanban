@@ -1,36 +1,28 @@
-// soksak-plugin-kanban 번들 빌드 — esbuild 단일 ESM main.js(loader 가 blob-URL 로 import).
-// ERD 와 달리 워커·Tailwind 없음: 디자인이 인라인 스타일 + CSS 변수라 전역 CSS 는 소스 문자열
-// 상수(src/styles.ts)로 들고 plugin-entry 가 Shadow DOM <style> 로 주입한다. 단일 Stage.
+// 칸반 플러그인 빌드 — 페이지 두 개(ui/board.js 탭 보드, ui/service.js 명령)를 ESM으로 묶는다.
+// @soksak/plugin-api는 앱이 페이지의 import map으로 주므로 번들에서 뺀다.
 import { build, context } from "esbuild";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const SRC = path.resolve(root, "src");
 
 const opts = {
-  entryPoints: ["src/plugin-entry.tsx"],
+  entryPoints: { board: "src/host/board.tsx", service: "src/host/service.ts" },
   bundle: true,
-  format: "esm", // 로더가 dynamic import() 하는 ESM
+  format: "esm",
   platform: "browser",
   target: "es2022",
-  jsx: "automatic", // React 19 automatic runtime
-  alias: { "@": SRC },
-  define: {
-    "process.env.NODE_ENV": '"production"',
-    "import.meta.env.DEV": "false",
-  },
-  outfile: "main.js",
-  minify: false, // 가독(검토). 발행 시 minify 전환.
+  jsx: "automatic",
+  alias: { "@": path.resolve(root, "src") },
+  external: ["@soksak/plugin-api", "@soksak/plugin-api/*"],
+  define: { "process.env.NODE_ENV": '"production"' },
+  outdir: "ui",
   legalComments: "none",
   logLevel: "info",
 };
 
 if (process.argv.includes("--watch")) {
-  const ctx = await context(opts);
-  await ctx.watch();
-  console.log("[kanban] watching src → main.js …");
+  await (await context(opts)).watch();
 } else {
   await build(opts);
-  console.log("[kanban] built main.js");
 }
