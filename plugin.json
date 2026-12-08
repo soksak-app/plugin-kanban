@@ -1,318 +1,809 @@
 {
-  "spec": "soksak-spec-plugin@0.0.1",
-  "id": "soksak-plugin-kanban",
-  "name": {
-    "ko": "칸반",
-    "en": "Kanban"
+  "id": "kanban",
+  "name": "칸반",
+  "maker": "soksak",
+  "description": "프로젝트 폴더의 마크다운 카드(.kanban/)를 보드·아웃라인·간트·타임라인·트리·표·캘린더로 보고 고친다. 카드는 git으로 이력이 남는다.",
+  "mark": "▦",
+  "icon": "<rect x=\"2.5\" y=\"2.5\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M6.2 2.5v11M9.8 2.5v11\"/>",
+  "surface": {
+    "composition": {
+      "kind": "view",
+      "page": "ui/index.html"
+    }
   },
-  "version": "0.0.1",
-  "description": {
-    "ko": "트리(아웃라이너) 기반 이슈 추적 — 한 트리를 칸반·간트·타임라인·트리·테이블·캘린더 여섯 뷰로. 노드는 parentId+order 로 무한 깊이. CLI/MCP 로 조작.",
-    "en": "Tree (outliner) based issue tracking — one tree projected as kanban, gantt, timeline, tree, table, and calendar. Nodes have infinite depth via parentId+order. Operated via CLI/MCP."
+  "service": {
+    "page": "ui/service.html"
   },
-  "entry": "main.js",
-  "permissions": [
-    "data",
-    "commands",
-    "ui",
-    "notify",
-    "programs"
-  ],
-  "contributes": {
-    "views": [
+  "preview": {
+    "ink": "--fg"
+  },
+  "dependencies": {
+    "@soksak/sidecar-flowmark-engine": ">=0.0.1"
+  },
+  "exposes": {
+    "status": [],
+    "commands": [
       {
-        "id": "kanban",
-        "title": {
-          "ko": "칸반",
-          "en": "Kanban"
+        "name": "kanban.prompt.put",
+        "description": "콘텐츠 주소(sha256) store — JSON 값(문자열 템플릿/directive 또는 객체 schema) 저장·dedup.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "object",
+                "array"
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          }
         },
-        "icon": "▦",
-        "placements": [
-          "content"
-        ],
-        "status": [],
-        "defaultPlacement": "content",
-        "sidebar": {
-          "left": [
-            {
-              "ref": "self.tree",
-              "instance": "per-view"
-            }
-          ],
-          "right": [
-            {
-              "ref": "self.detail",
-              "instance": "per-view"
-            }
-          ]
+        "result": {
+          "type": "object"
         }
       },
       {
-        "id": "tree",
-        "title": {
-          "ko": "이슈 트리",
-          "en": "Tree"
+        "name": "kanban.prompt.get",
+        "description": "hash 로 저장 값 조회(네이티브 JSON — 문자열/객체).",
+        "params": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "hash"
+          ]
         },
-        "icon": "▤",
-        "placements": [
-          "rail"
-        ]
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.prompt.resolve",
+        "description": "promptHash + vars(+refs) → 완성 프롬프트.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "type": "string"
+            },
+            "vars": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "object",
+                "array"
+              ]
+            },
+            "refs": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "object",
+                "array"
+              ]
+            }
+          },
+          "required": [
+            "hash"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.node.add",
+        "description": "Add a node to the tree.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "parentId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "epic",
+                "story",
+                "task",
+                "bug"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "backlog",
+                "todo",
+                "inprogress",
+                "review",
+                "done"
+              ]
+            },
+            "assignee": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "highest",
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "points": {
+              "type": "number"
+            },
+            "after": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "blockedBy": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "locked": {
+              "type": "boolean"
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "검수전",
+                "o",
+                "x",
+                "f"
+              ]
+            },
+            "origin": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "isDraft": {
+              "type": "boolean"
+            },
+            "parentDraftId": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.node.edit",
+        "description": "Edit fields of a node.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "epic",
+                "story",
+                "task",
+                "bug"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "backlog",
+                "todo",
+                "inprogress",
+                "review",
+                "done"
+              ]
+            },
+            "assignee": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "highest",
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "points": {
+              "type": "number"
+            },
+            "start": {
+              "type": "string"
+            },
+            "due": {
+              "type": "string"
+            },
+            "blockedBy": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "result": {
+              "type": "string"
+            },
+            "badge": {
+              "type": "string",
+              "enum": [
+                "검수전",
+                "o",
+                "x",
+                "f"
+              ]
+            },
+            "origin": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "isDraft": {
+              "type": "boolean"
+            },
+            "parentDraftId": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.node.remove",
+        "description": "Remove a node.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "promoteChildren": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.node.get",
+        "description": "Fetch a single node by id or key.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "withChildren": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.node.list",
+        "description": "List nodes with optional filters.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "parentId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "backlog",
+                "todo",
+                "inprogress",
+                "review",
+                "done"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "epic",
+                "story",
+                "task",
+                "bug"
+              ]
+            },
+            "assignee": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.outline.indent",
+        "description": "Indent a node — make it a child of its previous sibling (re-parents in the tree).",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.outline.outdent",
+        "description": "Outdent a node — move it up one level under the grandparent, after the former parent.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.outline.move",
+        "description": "Move a node to a different parent (reparent) at an optional position.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "parentId": {
+              "type": "string"
+            },
+            "position": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.outline.reorder",
+        "description": "Reorder a node within its current parent by setting a new 0-based sibling position.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "position": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "node",
+            "position"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.board.move",
+        "description": "Move a node to a different board column by changing its status.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "backlog",
+                "todo",
+                "inprogress",
+                "review",
+                "done"
+              ]
+            },
+            "position": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "node",
+            "status"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.board.reorder",
+        "description": "Reorder a node within its current board column by setting a new 0-based position.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "position": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "node",
+            "position"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.board.sort",
+        "description": "Sort the children of a parent node by a given key and persist the new order.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "parentId": {
+              "type": "string"
+            },
+            "by": {
+              "type": "string",
+              "enum": [
+                "key",
+                "title",
+                "priority",
+                "points",
+                "due",
+                "status",
+                "assignee"
+              ]
+            },
+            "dir": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          "required": [
+            "by"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.focus.set",
+        "description": "Navigate the open kanban GUI to a node and/or switch its view.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "view": {
+              "type": "string",
+              "enum": [
+                "outline",
+                "board",
+                "gantt",
+                "timeline",
+                "tree",
+                "table",
+                "calendar"
+              ]
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.view.get",
+        "description": "Return a view projection.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "outline",
+                "board",
+                "gantt",
+                "timeline",
+                "tree",
+                "table",
+                "calendar"
+              ]
+            },
+            "focus": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "all"
+              ]
+            },
+            "search": {
+              "type": "string"
+            },
+            "sortKey": {
+              "type": "string",
+              "enum": [
+                "key",
+                "title",
+                "priority",
+                "points",
+                "due",
+                "status",
+                "assignee"
+              ]
+            },
+            "sortDir": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          "required": [
+            "view"
+          ]
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.stats",
+        "description": "Return progress statistics: completion rate, in-progress count, story points, bottlenecks, and stale nodes.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "focus": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.timeline",
+        "description": "Return the status-transition timeline grouped by date in descending order.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.column.list",
+        "description": "List all board columns (statuses) with their metadata and current card count.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.seed",
+        "description": "Load a demo tree (depth 4) for exploration.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "force": {
+              "type": "boolean"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.reset",
+        "description": "Delete all nodes and return to an empty board.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "kanban.breadcrumb",
+        "description": "Return the ancestor path from the root to the focus node, useful for showing current position in the tree.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "focus": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      }
+    ],
+    "element": []
+  },
+  "sections": [
+    {
+      "id": "kanban.board",
+      "name": "보드",
+      "composition": {
+        "kind": "view",
+        "page": "ui/board-section.html"
+      },
+      "height": "fill"
+    },
+    {
+      "id": "kanban.tree",
+      "name": "이슈 트리",
+      "composition": {
+        "kind": "view",
+        "page": "ui/tree.html"
+      },
+      "height": "fill"
+    },
+    {
+      "id": "kanban.detail",
+      "name": "이슈 상세",
+      "composition": {
+        "kind": "view",
+        "page": "ui/detail.html"
+      },
+      "height": "fill"
+    }
+  ],
+  "data": {
+    "focus": {
+      "schema": {
+        "type": "string"
+      },
+      "default": ""
+    },
+    "selected": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "create": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          }
+        }
+      },
+      "default": {}
+    }
+  },
+  "sidebars": {
+    "sets": [
+      {
+        "id": "board",
+        "title": "칸반 보드",
+        "sections": [
+          "kanban.board"
+        ],
+        "layout": "list"
+      },
+      {
+        "id": "issues",
+        "title": "이슈",
+        "sections": [
+          "kanban.tree"
+        ],
+        "layout": "list"
       },
       {
         "id": "detail",
-        "title": {
-          "ko": "이슈 상세",
-          "en": "Detail"
-        },
-        "icon": "▧",
-        "placements": [
-          "rail"
-        ]
+        "title": "이슈 상세",
+        "sections": [
+          "kanban.detail"
+        ],
+        "layout": "list"
       }
     ],
-    "commands": [
-      {
-        "name": "ping",
-        "title": {
-          "ko": "플러그인 상태를 점검합니다",
-          "en": "Pings the plugin"
-        }
-      },
-      {
-        "name": "node.add",
-        "title": {
-          "ko": "칸반 항목을 추가합니다",
-          "en": "Adds a kanban item"
-        }
-      },
-      {
-        "name": "node.edit",
-        "title": {
-          "ko": "칸반 항목을 수정합니다",
-          "en": "Edits a kanban item"
-        }
-      },
-      {
-        "name": "node.remove",
-        "title": {
-          "ko": "칸반 항목을 삭제합니다",
-          "en": "Removes a kanban item"
-        },
-        "danger": "destructive"
-      },
-      {
-        "name": "node.get",
-        "title": {
-          "ko": "칸반 항목을 조회합니다",
-          "en": "Reads a kanban item"
-        }
-      },
-      {
-        "name": "node.list",
-        "title": {
-          "ko": "칸반 항목을 나열합니다",
-          "en": "Lists kanban items"
-        }
-      },
-      {
-        "name": "outline.indent",
-        "title": {
-          "ko": "항목을 들여씁니다",
-          "en": "Indents an item"
-        }
-      },
-      {
-        "name": "outline.outdent",
-        "title": {
-          "ko": "항목을 내어씁니다",
-          "en": "Outdents an item"
-        }
-      },
-      {
-        "name": "outline.move",
-        "title": {
-          "ko": "항목을 옮깁니다",
-          "en": "Moves an item"
-        }
-      },
-      {
-        "name": "outline.reorder",
-        "title": {
-          "ko": "항목 순서를 바꿉니다",
-          "en": "Reorders items"
-        }
-      },
-      {
-        "name": "board.move",
-        "title": {
-          "ko": "보드에서 항목을 옮깁니다",
-          "en": "Moves an item on the board"
-        }
-      },
-      {
-        "name": "board.reorder",
-        "title": {
-          "ko": "보드 순서를 바꿉니다",
-          "en": "Reorders the board"
-        }
-      },
-      {
-        "name": "board.sort",
-        "title": {
-          "ko": "보드를 정렬합니다",
-          "en": "Sorts the board"
-        }
-      },
-      {
-        "name": "focus.set",
-        "title": {
-          "ko": "포커스를 지정합니다",
-          "en": "Sets the focus"
-        }
-      },
-      {
-        "name": "view.get",
-        "title": {
-          "ko": "뷰 상태를 조회합니다",
-          "en": "Reads the view state"
-        }
-      },
-      {
-        "name": "stats",
-        "title": {
-          "ko": "통계를 조회합니다",
-          "en": "Reads statistics"
-        }
-      },
-      {
-        "name": "timeline",
-        "title": {
-          "ko": "타임라인을 조회합니다",
-          "en": "Reads the timeline"
-        }
-      },
-      {
-        "name": "column.list",
-        "title": {
-          "ko": "컬럼을 조회합니다",
-          "en": "Lists columns"
-        }
-      },
-      {
-        "name": "seed",
-        "title": {
-          "ko": "예시 데이터를 채웁니다",
-          "en": "Seeds sample data"
-        }
-      },
-      {
-        "name": "reset",
-        "title": {
-          "ko": "보드를 초기화합니다",
-          "en": "Resets the board"
-        },
-        "danger": "destructive"
-      },
-      {
-        "name": "breadcrumb",
-        "title": {
-          "ko": "경로를 조회합니다",
-          "en": "Reads the breadcrumb"
-        }
-      },
-      {
-        "name": "prompt.put",
-        "title": {
-          "ko": "프롬프트를 저장합니다",
-          "en": "Stores a prompt"
-        }
-      },
-      {
-        "name": "prompt.get",
-        "title": {
-          "ko": "프롬프트를 조회합니다",
-          "en": "Reads a prompt"
-        }
-      },
-      {
-        "name": "prompt.resolve",
-        "title": {
-          "ko": "프롬프트를 조립합니다",
-          "en": "Resolves a prompt"
-        }
-      }
-    ],
-    "nodes": [
-      {
-        "id": "tab",
-        "description": {
-          "ko": "상단 뷰 탭 — tab/<뷰>. 클릭하면 그 뷰로 전환합니다",
-          "en": "View tab in the top bar — tab/<view>. Click switches to that view"
-        }
-      },
-      {
-        "id": "new-issue",
-        "description": {
-          "ko": "새 이슈 버튼 — 클릭하면 생성 모달을 엽니다",
-          "en": "New issue button — click opens the create modal"
-        }
-      },
-      {
-        "id": "card",
-        "description": {
-          "ko": "보드 카드 — card/<키>. 클릭하면 자식이 있으면 그 노드로 들어가고 말단이면 상세를 엽니다",
-          "en": "Board card — card/<key>. Click drills in when it has children, else opens detail"
-        }
-      },
-      {
-        "id": "row",
-        "description": {
-          "ko": "아웃라인 행 앵커 — row/<키>. ui.tree 로 위치·상태를 판독합니다",
-          "en": "Outline row anchor — row/<key>. Read position and state via ui.tree"
-        }
-      },
-      {
-        "id": "badge",
-        "description": {
-          "ko": "항목 검증 배지 — badge/<키>/<pending|o|x|f>. 마지막 세그먼트가 배지 값입니다",
-          "en": "Item validation badge — badge/<key>/<pending|o|x|f>. Last segment is the badge value"
-        }
-      },
-      {
-        "id": "audit",
-        "description": {
-          "ko": "감사 집계 배지 — audit/<키>/p<P>.o<O>.x<X>.f<F>. f>0 이면 덩어리 폐기 대상입니다",
-          "en": "Audit tally badge — audit/<key>/p<P>.o<O>.x<X>.f<F>. f>0 marks the chunk for discard"
-        }
-      }
-    ],
-    "programs": [
-      {
-        "id": "kanban",
-        "title": {
-          "ko": "칸반",
-          "en": "Kanban"
-        },
-        "path": {
-          "ko": "유틸리티",
-          "en": "Utility"
-        },
-        "kind": "view",
-        "view": "kanban"
-      }
-    ],
-    "skill": {
-      "path": "skill/SKILL.md"
+    "card": {
+      "left": "issues",
+      "right": "detail"
     }
-  },
-  "implements": [
-    {
-      "id": "soksak-spec-plugin-issue-board",
-      "version": "0.0.1"
-    },
-    {
-      "id": "soksak-spec-plugin-prompt-store",
-      "version": "0.0.1"
-    }
-  ]
+  }
 }
