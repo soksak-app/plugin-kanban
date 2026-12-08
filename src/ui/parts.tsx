@@ -51,6 +51,11 @@ export function Segmented<T extends string>({ value, options, onChange, nodePath
   );
 }
 
+/** 켜고 끄는 버튼. 켜지면 강조색 테두리. */
+export function Toggle({ on, onChange, children, title }: { on: boolean; onChange: (on: boolean) => void; children: ReactNode; title?: string }) {
+  return <button type="button" className="kb-btn kb-toggle" aria-pressed={on} title={title} onClick={() => onChange(!on)}>{children}</button>;
+}
+
 export const TextInput = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className="kb-input" />;
 export const TextArea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className="kb-input" />;
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className="kb-input" />;

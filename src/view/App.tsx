@@ -16,7 +16,7 @@ import Table from "@/view/Table";
 import Calendar from "@/view/Calendar";
 import type { SharedUi, Selected } from "@/host/shared";
 import { breadcrumb } from "@/core/projections";
-import { Icon, Button, Crumbs, Grow, Segmented, Shell, TextInput, TopBar } from "@/ui/parts";
+import { Icon, Toggle, Button, Crumbs, Grow, Segmented, Shell, TextInput, TopBar } from "@/ui/parts";
 
 const NONE: Selected = {};
 
@@ -81,7 +81,7 @@ export default function App({ store, ui, app, initialView = "outline" }: AppProp
       </TopBar>
       <TopBar>
         <Crumbs items={breadcrumb(nodes, focusId)} onPick={setFocusId} />
-        {view === "board" && <Segmented value={scope} onChange={setScope} options={[{ id: "direct", label: t("scopeDirect", lang) }, { id: "all", label: t("scopeAll", lang) }]} />}
+        {view === "board" && <Toggle on={scope === "all"} onChange={(on) => setScope(on ? "all" : "direct")} title={t("expandSubtasksTitle", lang)}>{t("expandSubtasks", lang)}</Toggle>}
         <Grow />
         <TextInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("searchPlaceholder", lang)} />
         <Button variant="primary" data-node={NEW_ISSUE_NODE} onClick={() => openCreate("todo")}><Icon name="plus" size={12} />{t("newIssueBtn", lang)}</Button>

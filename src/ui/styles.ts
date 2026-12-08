@@ -20,6 +20,8 @@ export const UI_CSS = `
 .kb-btn[data-v=danger]{background:transparent;color:#e5484d;border-color:color-mix(in srgb,#e5484d 40%,transparent)}
 .kb-btn:disabled{opacity:.45;cursor:not-allowed}
 .kb-icon{width:26px;padding:0}
+.kb-toggle{font-weight:500;color:var(--kb-ink2)}
+.kb-toggle[aria-pressed=true]{border-color:var(--kb-acc);background:var(--kb-accbg);color:var(--kb-ink)}
 .kb-seg{display:inline-flex;gap:2px;padding:2px;border-radius:7px;background:var(--kb-sunk);flex:none}
 .kb-seg>button{height:22px;padding:0 9px;border:0;border-radius:5px;background:transparent;color:var(--kb-ink2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .kb-seg>button[aria-pressed=true]{background:var(--kb-panel);color:var(--kb-ink);box-shadow:0 0 0 1px var(--kb-rule)}

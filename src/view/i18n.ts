@@ -18,8 +18,6 @@ const strings = {
   // Board
   goUpTitle: { en: "Go up", ko: "상위로" },
   goUpBtn: { en: "↑ Up", ko: "↑ 상위로" },
-  scopeAll: { en: "All", ko: "전체" },
-  scopeDirect: { en: "Direct", ko: "직계만" },
   drillInCard: { en: "↘ drill in", ko: "↘ 들어가기" },
   // Tree
   treeSectionTitle: { en: "Tree · Structure", ko: "트리 구조 · Structure" },
@@ -44,6 +42,8 @@ const strings = {
   histCreated: { en: "Created", ko: "만듦" },
   fieldStart: { en: "Start", ko: "시작" },
   ganttIssue: { en: "Issue", ko: "이슈" },
+  expandSubtasks: { en: "Expand subtasks", ko: "하위 작업 펼치기" },
+  expandSubtasksTitle: { en: "Show every task under this card, at any depth, instead of only its children", ko: "자식 카드만이 아니라 아래 단계의 작업 카드를 모두 보인다" },
   railDetailEmpty: { en: "Select an issue to open its detail here", ko: "이슈를 선택하면 상세가 여기 열립니다" },
   railNoBinding: { en: "No kanban view bound", ko: "결부된 칸반 뷰 없음" },
   // Modal — field labels
