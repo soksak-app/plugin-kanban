@@ -1,6 +1,7 @@
 // 실제 엔진 사이드카(flowmark-sidecar) 위에서 스토어를 돌린다: 카드 파일이 생기고, 옮기면 파일 하나만 바뀌고,
 // 손으로 고친 파일이 보드에 들어오고, 같은 카드를 동시에 고치면 거부 뒤 파일 값으로 맞춰진다.
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { once } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -89,9 +90,13 @@ describe.skipIf(!HAVE)("markdown store on the flowmark sidecar", () => {
     store = createMarkdownStore(sidecarPort(child, root, "s1"));
     await store.init();
   });
-  afterEach(() => {
+  afterEach(async () => {
     store.dispose();
+    // The sidecar ends when its input ends, and it may still write the index of the board (.flowmark/) until then: the folder is
+    // removed after the process closed.
+    const closed = child.exitCode !== null || child.signalCode !== null ? Promise.resolve() : once(child, "close");
     child.stdin.end();
+    await closed;
     fs.rmSync(root, { recursive: true, force: true });
   });
 
