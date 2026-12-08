@@ -9,3 +9,6 @@ node_modules/
 # local-only working notes (never committed)
 secret/
 dist/
+
+# flowmark 엔진의 색인·잠금(카드 파일에서 다시 만든다)
+.flowmark/
