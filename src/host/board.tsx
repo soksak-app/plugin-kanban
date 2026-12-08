@@ -8,6 +8,7 @@ import { mountRoot } from "./mount";
 import { collectCommands, readStore, TAB_ONLY } from "./exposes";
 import { FEEDS } from "./feeds";
 import { tabViewStore } from "@/view/pageState";
+import { TAB_VIEW, tabViewStatus } from "./statuses";
 
 type Nav = { focusId: string | null; view?: string };
 
@@ -42,7 +43,13 @@ if (!page.start.project) {
 } else {
   page.client.watch(FEEDS.nodes, (v) => (cards = v));
   void page.restored().then((saved) => {
-    // The view and the scope that the tab wrote before an unload, written again at each change (docs/spec/pages.md#unload).
-    createRoot(host).render(<App client={page.client} ui={page.ui} app={app as never} tabView={tabViewStore(saved, page.state.write)} />);
+    // The view and the scope that the tab wrote before an unload, written again at each change and shown as the status kanban.tab.view
+    // (docs/spec/pages.md#unload).
+    const tabView = tabViewStore(saved, page.state.write);
+    const status = tabViewStatus(tabView);
+    page.status(TAB_VIEW, status.read, status.subscribe).catch((e) =>
+      page.report(`view kanban: status ${TAB_VIEW}: ${e instanceof Error ? e.message : String(e)}`),
+    );
+    createRoot(host).render(<App client={page.client} ui={page.ui} app={app as never} tabView={tabView} />);
   });
 }

@@ -2,6 +2,7 @@
 // and the registration of commands. A page holds no board: the service opens it (service.ts), and a tab or a section watches the
 // projection that the service gives and runs the commands of the plugin (client.ts, docs/spec/pages.md).
 // @soksak/plugin-api는 앱이 페이지의 import map으로 제공한다(번들에 넣지 않는다).
+import { createExpose } from "@soksak/plugin-api";
 import { createViewBridge, createViewReporter } from "@soksak/plugin-api/view";
 import { PLUGIN_ID, type CommandSpec } from "./exposes";
 import { viewClient, type BoardClient } from "./client";
@@ -27,6 +28,8 @@ export interface Page {
   report(text: string): void;
   /** The tab state that the page wrote before an unload, or null; a failed read is reported and reads as null. */
   restored(): Promise<unknown>;
+  /** Registers a status of the plugin that this page answers, with read() and subscribe(fn) of its value. */
+  status<T>(name: string, read: () => T, subscribe: (fn: (value: T) => void) => () => void): Promise<void>;
   /** 명령들을 등록한다(이름은 `kanban.<명령>`). */
   register(specs: Map<string, CommandSpec>, pick: (name: string) => boolean): Promise<void>;
 }
@@ -54,6 +57,20 @@ export function startPage(where: string): Page {
     addEventListener(type, (e) => report?.(`${where}: ${String((pick as (x: Event) => unknown)(e))}`));
   }
 
+  // The exposure of the statuses that this page answers, made at the first registration.
+  let expose: ReturnType<typeof createExpose> | null = null;
+  const exposure = () =>
+    (expose ??= createExpose(
+      {
+        register: (kind, name) => bridge.exposure.register(kind, name),
+        onRequest: (fn) => bridge.runtime.native.on("exposure-request", fn),
+        reply: (id, payload) => bridge.exposure.reply(id, payload),
+        changed: (name, value, version) => bridge.exposure.changed(name, value, version),
+        report: (text) => report?.(`${where}: exposure: ${text}`),
+      },
+      () => start.declarations,
+    ));
+
   return {
     start,
     bridge,
@@ -72,6 +89,7 @@ export function startPage(where: string): Page {
         return null;
       }
     },
+    status: (name, read, subscribe) => exposure().status(name, read, subscribe as (fn: (value: unknown) => void) => () => void),
     async register(specs, pick) {
       await Promise.all(
         [...specs]

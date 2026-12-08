@@ -124,6 +124,34 @@
             }
           }
         }
+      },
+      {
+        "name": "kanban.tab.view",
+        "description": "The shown view and the scope of the board of the tab, which its tab state keeps across an unload.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "outline",
+                "board",
+                "gantt",
+                "timeline",
+                "tree",
+                "table",
+                "calendar"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "all"
+              ]
+            }
+          }
+        }
       }
     ],
     "commands": [
