@@ -1,7 +1,7 @@
 // 반응 셸 — 헤더(뷰 탭·검색·테마) + stats strip(스킨·진행률·병목) + 뷰 스위치 + 모달.
 // UI 상태(view·theme·skin·focus·search·modal)는 창-로컬. The cards are the projection kanban.feed.nodes of the service, which holds
 // the one board; each edit runs the commands of the plugin (docs/spec/pages.md).
-import { useState, useEffect, useSyncExternalStore } from "react";
+import { useState, useEffect, useSyncExternalStore, useMemo } from "react";
 import type { StatusId, ViewId } from "@/types";
 import type { BoardClient } from "@/host/client";
 import { FEEDS } from "@/host/feeds";
@@ -17,6 +17,7 @@ import Table from "@/view/Table";
 import Calendar from "@/view/Calendar";
 import type { SharedUi, Selected } from "@/host/shared";
 import { breadcrumb, toBoard, toOutlineRows } from "@/core/projections";
+import { tabViewStore, type TabViewStore } from "@/view/pageState";
 import { Icon, Toggle, Button, Crumbs, Grow, Segmented, Shell, TextInput, TopBar } from "@/ui/parts";
 
 const NONE: Selected = {};
@@ -45,13 +46,17 @@ export function useSharedFocus(ui: SharedUi | null | undefined): [string | null,
   return ui ? [shared, (id) => ui.setFocus(id)] : [local, setLocal];
 }
 
-export default function App({ client, ui, app, initialView = "outline" }: AppProps & { initialView?: ViewId }) {
+/** tabView holds the view and the scope of the tab, which its tab state keeps across an unload (docs/spec/pages.md#unload); without it
+ * they live in this component. */
+export default function App({ client, ui, app, initialView = "outline", tabView }: AppProps & { initialView?: ViewId; tabView?: TabViewStore }) {
   const nodes = useFeed(client, FEEDS.nodes);
-  const [view, setView] = useState<ViewId>(initialView);
+  const own = useMemo(() => tabView ?? tabViewStore(null, undefined, initialView), [tabView, initialView]);
+  const { view, scope } = useSyncExternalStore(own.subscribe, own.get);
+  const setView = (v: ViewId) => own.set({ view: v });
+  const setScope = (s: "direct" | "all") => own.set({ scope: s });
   const [search, setSearch] = useState("");
   const [focusId, setFocusId] = useSharedFocus(ui);
   const selected = useSyncExternalStore((fn) => ui?.subscribe(fn) ?? (() => {}), () => ui?.selected() ?? NONE);
-  const [scope, setScope] = useState<"direct" | "all">("direct");
   const [lang, setLang] = useState<string>(() => app?.locale?.() ?? "ko");
 
   // 명령 focus.set → GUI 관점(focus)·뷰 이동.
@@ -61,7 +66,7 @@ export default function App({ client, ui, app, initialView = "outline" }: AppPro
       if (p?.view) setView(p.view);
     });
     return () => dispose(d);
-  }, [app, ui]);
+  }, [app, ui, own]);
 
   // 로케일 변경 구독.
   useEffect(() => {

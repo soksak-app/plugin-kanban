@@ -22,7 +22,11 @@ export interface Page {
   ui: SharedUi | null;
   /** The projections and the commands of the service. */
   client: BoardClient;
+  /** Writes the tab state of the page for the memory saver (docs/spec/pages.md#unload); the service has none. */
+  state: { write(value: unknown): void };
   report(text: string): void;
+  /** The tab state that the page wrote before an unload, or null; a failed read is reported and reads as null. */
+  restored(): Promise<unknown>;
   /** 명령들을 등록한다(이름은 `kanban.<명령>`). */
   register(specs: Map<string, CommandSpec>, pick: (name: string) => boolean): Promise<void>;
 }
@@ -55,7 +59,19 @@ export function startPage(where: string): Page {
     bridge,
     ui: start.project ? sharedUi(bridge.runtime.data, (t) => report?.(`${where}: ${t}`)) : null,
     client: viewClient(bridge.runtime),
+    state: {
+      write: (value) =>
+        void bridge.calls.request("tab.state.write", value).catch((e) => report?.(`${where}: tab state write: ${e instanceof Error ? e.message : String(e)}`)),
+    },
     report: (t) => report?.(t),
+    async restored() {
+      try {
+        return await bridge.calls.request("tab.state.read", null);
+      } catch (e) {
+        report?.(`${where}: tab state read: ${e instanceof Error ? e.message : String(e)}`);
+        return null;
+      }
+    },
     async register(specs, pick) {
       await Promise.all(
         [...specs]

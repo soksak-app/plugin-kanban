@@ -10,6 +10,10 @@
     "composition": {
       "kind": "view",
       "page": "ui/index.html"
+    },
+    "unload": {
+      "format": 1,
+      "maxBytes": 256
     }
   },
   "service": {
@@ -834,7 +838,11 @@
         "kind": "view",
         "page": "ui/board-section.html"
       },
-      "height": "fill"
+      "height": "fill",
+      "unload": {
+        "format": 1,
+        "maxBytes": 256
+      }
     },
     {
       "id": "kanban.tree",
@@ -843,7 +851,11 @@
         "kind": "view",
         "page": "ui/tree.html"
       },
-      "height": "fill"
+      "height": "fill",
+      "unload": {
+        "format": 1,
+        "maxBytes": 256
+      }
     },
     {
       "id": "kanban.detail",

@@ -7,6 +7,7 @@ import { startPage } from "./page";
 import { mountRoot } from "./mount";
 import { collectCommands, readStore, TAB_ONLY } from "./exposes";
 import { FEEDS } from "./feeds";
+import { tabViewStore } from "@/view/pageState";
 
 type Nav = { focusId: string | null; view?: string };
 
@@ -40,5 +41,8 @@ if (!page.start.project) {
   host.textContent = "프로젝트를 연 창에서 보드를 볼 수 있습니다.";
 } else {
   page.client.watch(FEEDS.nodes, (v) => (cards = v));
-  createRoot(host).render(<App client={page.client} ui={page.ui} app={app as never} />);
+  void page.restored().then((saved) => {
+    // The view and the scope that the tab wrote before an unload, written again at each change (docs/spec/pages.md#unload).
+    createRoot(host).render(<App client={page.client} ui={page.ui} app={app as never} tabView={tabViewStore(saved, page.state.write)} />);
+  });
 }

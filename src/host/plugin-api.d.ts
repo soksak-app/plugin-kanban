@@ -15,6 +15,7 @@ declare module "@soksak/plugin-api/view" {
       native: { on(name: string, listener: (data: never) => void): Promise<() => void> };
     };
     commands: { register(name: string, run: (params: unknown, context: unknown) => unknown): Promise<void> };
+    calls: { request(name: string, params: unknown): Promise<unknown> };
     exposure: {
       register(kind: string, name: string): Promise<unknown>;
       reply(id: string, payload: unknown): Promise<unknown>;
