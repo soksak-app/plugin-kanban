@@ -1,19 +1,18 @@
 // 이슈 상세 섹션의 내용. 무엇을 보일지는 공유 화면 상태(selected)가 정한다: 카드 id면 보기·편집, create면 새 카드 작성.
 // 작성 중인 초안은 이 섹션 안에만 있고, 저장하면 service가 카드 파일을 바꾸어 탭과 다른 섹션이 따라온다.
-import { useEffect, useState } from "react";
-import type { Node, StatusId } from "@/types";
+import { useEffect, useMemo, useState } from "react";
+import type { Node } from "@/types";
 import type { Selected } from "@/host/shared";
 import type { BoardClient } from "@/host/client";
-import { TODAY, RANGE_END } from "@/refs";
 import { detailCreate, detailRemove, detailSave, detailStatus } from "@/view/edits";
 import { t } from "@/view/i18n";
 import { Empty } from "@/ui/parts";
 import { IssueForm, IssueView, draftOf, type Draft } from "@/ui/issue";
+import { blankDraft as blank, formModified, modifiedReporter } from "@/view/detailForm";
 
-const blank = (status: StatusId): Draft => ({ title: "", description: "", body: "", type: "task", status, assignee: "me", priority: "medium", points: 3, start: TODAY, due: RANGE_END });
-
-/** node is the card that the service gives for the shared selection. */
-export default function Detail({ client, node: given, selected, select, lang }: { client: BoardClient; node: Node | null; selected: Selected; select: (s: Selected) => void; lang: string }) {
+/** node is the card that the service gives for the shared selection; onModified reports whether the form holds input that is not saved
+ * (docs/spec/pages.md#unload). */
+export default function Detail({ client, node: given, selected, select, lang, onModified }: { client: BoardClient; node: Node | null; selected: Selected; select: (s: Selected) => void; lang: string; onModified?: (modified: boolean) => void }) {
   const node = given && given.id === selected.id ? given : null;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => blank(selected.create ?? "todo"));
@@ -21,6 +20,9 @@ export default function Detail({ client, node: given, selected, select, lang }: 
     setEditing(false);
     if (selected.create) setDraft(blank(selected.create));
   }, [selected.id, selected.create, selected.parent]);
+
+  const report = useMemo(() => modifiedReporter((m) => onModified?.(m)), [onModified]);
+  useEffect(() => report(formModified(selected, editing, draft, node)));
 
   const close = () => select({});
 

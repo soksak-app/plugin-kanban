@@ -15,5 +15,5 @@ export function startSection(which: keyof typeof SECTIONS) {
     return;
   }
   const Section = SECTIONS[which];
-  createRoot(host).render(<Section client={page.client} ui={page.ui} />);
+  createRoot(host).render(<Section client={page.client} ui={page.ui} onModified={page.modified} />);
 }

@@ -892,7 +892,11 @@
         "kind": "view",
         "page": "ui/detail.html"
       },
-      "height": "fill"
+      "height": "fill",
+      "unload": {
+        "format": 1,
+        "maxBytes": 256
+      }
     }
   ],
   "data": {

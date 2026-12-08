@@ -15,7 +15,8 @@ import { t } from "@/view/i18n";
 import { Icon, Button, Crumbs, Grow, Shell, TextInput, TopBar } from "@/ui/parts";
 
 const LANG = "ko";
-export type SectionProps = { client: BoardClient; ui: SharedUi };
+/** onModified reports whether the section holds input that is not saved (the detail section, docs/spec/pages.md#unload). */
+export type SectionProps = { client: BoardClient; ui: SharedUi; onModified?: (modified: boolean) => void };
 type P = SectionProps;
 
 function useUi(ui: SharedUi) {
@@ -55,12 +56,12 @@ export function TreeSection({ client, ui }: P) {
   );
 }
 
-export function DetailSection({ client, ui }: P) {
+export function DetailSection({ client, ui, onModified }: P) {
   const detail = useFeed(client, FEEDS.detail);
   const { selected } = useUi(ui);
   return (
     <Shell place="sidebar">
-      <Detail client={client} node={detail?.node ?? null} selected={selected} select={ui.select} lang={LANG} />
+      <Detail client={client} node={detail?.node ?? null} selected={selected} select={ui.select} lang={LANG} onModified={onModified} />
     </Shell>
   );
 }

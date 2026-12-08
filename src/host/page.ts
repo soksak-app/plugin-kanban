@@ -25,6 +25,8 @@ export interface Page {
   client: BoardClient;
   /** Writes the tab state of the page for the memory saver (docs/spec/pages.md#unload); the service has none. */
   state: { write(value: unknown): void };
+  /** Reports whether the page holds input that is not saved (tab.modified), which keeps it from an unload. */
+  modified(value: boolean): void;
   report(text: string): void;
   /** The tab state that the page wrote before an unload, or null; a failed read is reported and reads as null. */
   restored(): Promise<unknown>;
@@ -80,6 +82,8 @@ export function startPage(where: string): Page {
       write: (value) =>
         void bridge.calls.request("tab.state.write", value).catch((e) => report?.(`${where}: tab state write: ${e instanceof Error ? e.message : String(e)}`)),
     },
+    modified: (value) =>
+      void bridge.calls.request("tab.modified", value).catch((e) => report?.(`${where}: tab modified: ${e instanceof Error ? e.message : String(e)}`)),
     report: (t) => report?.(t),
     async restored() {
       try {
