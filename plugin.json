@@ -802,7 +802,6 @@
       }
     ],
     "card": {
-      "top": "board",
       "left": "issues",
       "right": "detail"
     }
