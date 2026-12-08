@@ -35,7 +35,7 @@ The store records `plugin.kanban.board.held {page, cards, bytes}` after each rea
 
 ## Unload
 
-The tab and the board and tree sections declare `unload` `{format: 1, maxBytes: 256}`, so the memory saver of core may unload a hidden one (core `docs/spec/plugins.md#memory-saver`). The service holds the board and the project data holds the focus and the selection, so the tab writes to its tab state only `{view, scope}`, the shown view and the scope of the board, at each change, also a change by `focus.set`, and reads it before it draws when it is restored. The state is the tab state store of core (`tab-state.json`). The sections write nothing.
+The tab and the board and tree sections declare `unload` `{format: 1, maxBytes: 256}`, so the memory saver of core may unload a hidden one (core `docs/spec/plugins.md#memory-saver`). The service holds the board and the project data holds the focus and the selection, so the tab writes to its tab state only `{view, scope}`, the shown view and the scope of the board, at each change, also a change by `focus.set`, and reads it before it draws when it is restored. The state is the tab state store of core (`tab-state.json`). The sections write nothing. Each tab registers the status `kanban.tab.view` `{view, scope}`, so a reader such as `sok` reads the view and the scope of a tab before an unload and after its restore; a request names the tab with `surface` when the window holds more than one.
 
 An unloaded page gives up everything else: the search of the tab and of the board section, the scroll position, the input focus and an outline title that the person typed and did not commit, which the outline commits when the input loses the focus.
 

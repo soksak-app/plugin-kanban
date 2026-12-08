@@ -35,7 +35,7 @@ store는 파일을 읽을 때마다 `plugin.kanban.board.held {page, cards, byte
 
 ## Unload
 
-탭과 보드·트리 section은 `unload` `{format: 1, maxBytes: 256}`을 선언한다. 그래서 core의 memory saver가 숨은 페이지를 내릴 수 있다(core `docs/spec/plugins.md#memory-saver`). 보드는 service가, focus와 선택은 project data가 가지므로, 탭은 tab state에 `{view, scope}`(보이는 view와 보드의 scope)만 바뀔 때마다 쓴다. `focus.set`이 바꾼 경우도 같다. 다시 열릴 때는 그리기 전에 읽는다. 저장 위치는 core의 tab state store(`tab-state.json`)다. section은 아무것도 쓰지 않는다.
+탭과 보드·트리 section은 `unload` `{format: 1, maxBytes: 256}`을 선언한다. 그래서 core의 memory saver가 숨은 페이지를 내릴 수 있다(core `docs/spec/plugins.md#memory-saver`). 보드는 service가, focus와 선택은 project data가 가지므로, 탭은 tab state에 `{view, scope}`(보이는 view와 보드의 scope)만 바뀔 때마다 쓴다. `focus.set`이 바꾼 경우도 같다. 다시 열릴 때는 그리기 전에 읽는다. 저장 위치는 core의 tab state store(`tab-state.json`)다. section은 아무것도 쓰지 않는다. 탭마다 status `kanban.tab.view` `{view, scope}`를 등록한다. 그래서 `sok` 같은 읽는 쪽이 unload 전과 restore 뒤에 탭의 view와 scope를 읽는다. 창에 탭이 둘 이상이면 요청이 `surface`로 탭을 이름한다.
 
 내려진 페이지는 나머지를 잃는다. 탭과 보드 section의 검색어, 스크롤 위치, 입력 focus, 그리고 사람이 쳤지만 아직 반영하지 않은 outline 제목이다. outline은 입력이 focus를 잃을 때 제목을 반영한다.
 

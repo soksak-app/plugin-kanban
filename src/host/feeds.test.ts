@@ -54,10 +54,8 @@ describe("the projections of the service", () => {
     expect(boards.length).toBe(seen);
   });
 
-  it("are the statuses that plugin.json declares", () => {
-    const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../plugin.json"), "utf8"));
-    expect(manifest.exposes.status).toEqual(FEED_DECLARATIONS);
-    expect(FEED_DECLARATIONS.map((d) => d.name).sort()).toEqual(Object.values(FEEDS).sort());
+  it("are declared once each, in the order of FEEDS (statuses.test.ts checks plugin.json)", () => {
+    expect(FEED_DECLARATIONS.map((d) => d.name)).toEqual(Object.values(FEEDS));
   });
 });
 
